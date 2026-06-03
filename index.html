@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo Falcão — Treino Samurai de Fixação</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A227;
+    --gold-light: #E8C547;
+    --gold-dim: #8a6e18;
+    --bg-deep: #06091a;
+    --bg-card: #0d1229;
+    --bg-card2: #111830;
+    --text-main: #f0ece0;
+    --text-muted: #8a8fa8;
+    --border: rgba(201,162,39,0.2);
+  }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,162,39,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(15,25,80,0.4) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 740px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* HEADER */
+  header { text-align: center; padding: 40px 0 32px; }
+  .header-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  h1 span { color: var(--gold); }
+  .header-sub { font-size: 13px; color: var(--text-muted); font-weight: 300; letter-spacing: 0.5px; }
+
+  /* DAYS NAV */
+  .days-nav {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 28px 0 24px;
+  }
+  .day-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 8px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-btn:hover { border-color: var(--gold-dim); color: var(--text-main); }
+  .day-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #06091a;
+    font-weight: 700;
+  }
+
+  /* DAY TITLE */
+  .day-info { text-align: center; margin-bottom: 24px; }
+  .day-number {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .day-title { font-size: 16px; font-weight: 500; color: var(--text-main); }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 28px; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-label { font-size: 12px; color: var(--text-muted); }
+  .progress-count { font-size: 12px; color: var(--gold); font-weight: 500; }
+  .progress-bar-bg { height: 2px; background: rgba(255,255,255,0.07); border-radius: 1px; }
+  .progress-bar-fill { height: 2px; background: var(--gold); border-radius: 1px; transition: width 0.4s ease; }
+
+  /* CARD FLIP */
+  .card-area { perspective: 1200px; width: 100%; margin-bottom: 20px; cursor: pointer; }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    min-height: 260px;
+  }
+
+  .card-front {
+    background: var(--bg-card);
+    background-image: linear-gradient(135deg, rgba(201,162,39,0.04) 0%, transparent 60%);
+  }
+  .card-back {
+    background: var(--bg-card2);
+    background-image: linear-gradient(135deg, rgba(15,30,100,0.3) 0%, transparent 60%);
+    transform: rotateY(180deg);
+  }
+
+  .card-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .card-question { font-size: clamp(15px, 3vw, 19px); font-weight: 500; line-height: 1.5; color: #fff; }
+  .card-flip-hint { margin-top: 24px; font-size: 11px; color: var(--text-muted); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+  .card-flip-hint::before, .card-flip-hint::after { content: '—'; opacity: 0.3; }
+
+  .card-answer { font-size: clamp(13px, 2.5vw, 16px); font-weight: 400; line-height: 1.7; color: var(--text-main); margin-bottom: 16px; }
+  .card-tip {
+    margin-top: 12px;
+    background: rgba(201,162,39,0.08);
+    border-left: 2px solid var(--gold);
+    padding: 10px 14px;
+    border-radius: 0 4px 4px 0;
+    font-size: 12px;
+    color: var(--gold-light);
+    text-align: left;
+    line-height: 1.6;
+  }
+  .card-tip strong { display: block; font-size: 10px; letter-spacing: 2px; margin-bottom: 4px; opacity: 0.7; }
+
+  /* NAVIGATION */
+  .card-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 44px; height: 44px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+  .card-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex: 1; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.seen { background: rgba(201,162,39,0.3); border-color: var(--gold-dim); }
+  .dot.active { background: var(--gold); border-color: var(--gold); }
+
+  /* STATS */
+  .stats-bar {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .stat-item {
+    background: var(--bg-card);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold); display: block; }
+  .stat-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-top: 2px; }
+
+  /* FOOTER */
+  footer { text-align: center; margin-top: 48px; padding-bottom: 24px; }
+  .footer-logo { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 3px; color: var(--gold-dim); }
+
+  @media (max-width: 480px) {
+    .days-nav { gap: 4px; }
+    .day-btn { padding: 7px 10px; font-size: 10px; }
+    .card-face { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="header-badge">Protocolo Falcão</div>
+    <h1>Treino <span>Samurai</span><br>de Fixação</h1>
+    <p class="header-sub">211 flashcards · 30 dias · Educação Física</p>
+  </header>
+
+  <nav class="days-nav" id="daysNav"></nav>
+
+  <div class="day-info">
+    <span class="day-number" id="dayNumber">DIA 01</span>
+    <span class="day-title" id="dayTitle">Anatomia e Morfologia</span>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-header">
+      <span class="progress-label">Progresso do dia</span>
+      <span class="progress-count" id="progressCount">1 / 7</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:14%"></div></div>
+  </div>
+
+  <div class="card-area" id="cardArea" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front" id="cardFront">
+        <span class="card-tag">Pergunta</span>
+        <p class="card-question" id="cardQuestion"></p>
+        <span class="card-flip-hint">toque para ver a resposta</span>
+      </div>
+      <div class="card-face card-back" id="cardBack">
+        <span class="card-tag">Resposta</span>
+        <p class="card-answer" id="cardAnswer"></p>
+        <div class="card-tip" id="cardTip"><strong>⚡ DICA</strong><span id="cardTipText"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="card-nav">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">&#8592;</button>
+    <div class="card-dots" id="cardDots"></div>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">&#8594;</button>
+  </nav>
+
+  <div class="stats-bar">
+    <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">VISTAS</span></div>
+    <div class="stat-item"><span class="stat-num" id="statDays">0</span><span class="stat-label">DIAS</span></div>
+    <div class="stat-item"><span class="stat-num">211</span><span class="stat-label">TOTAL</span></div>
+  </div>
+
+  <footer><p class="footer-logo">BASE EF · PROTOCOLO FALCÃO</p></footer>
+</div>
+
+<script>
+const DAYS = [
+  {
+    title: "Anatomia e Morfologia",
+    cards: [
+      {
+        q: "Qual é a diferença entre músculo de origem e músculo de inserção?",
+        a: "A origem é a extremidade proximal do músculo, geralmente fixa, enquanto a inserção é a extremidade distal, que se move durante a contração muscular.",
+        tip: "Lembre: Origem = Osso mais próximo do centro do corpo. Inserção = Osso mais distante."
+      },
+      {
+        q: "O que são os tipos de fibras musculares e qual a relação com o desempenho esportivo?",
+        a: "Fibras Tipo I (lentas, resistentes, aeróbias) são predominantes em endurance. Fibras Tipo II (rápidas, explosivas, anaeróbias) predominam em esportes de potência e velocidade.",
+        tip: "Tipo I = maratonistas. Tipo II = velocistas. Proporção é geneticamente determinada."
+      },
+      {
+        q: "Quais são os três tipos de articulações quanto à mobilidade?",
+        a: "Sinartroses (imóveis, ex: suturas do crânio), Anfiartroses (semimóveis, ex: sínfise púbica) e Diartroses (móveis, ex: joelho, cotovelo).",
+        tip: "Sinar = SEM movimento. Anfi = POUCO movimento. Diar = DI-versidade de movimento."
+      },
+      {
+        q: "O que é o sarcolema e qual sua função?",
+        a: "É a membrana celular da fibra muscular. Tem função de conduzir o potencial de ação elétrico e delimitar a célula muscular.",
+        tip: "Sarco = carne/músculo. Lema = casca. É a 'pele' da célula muscular."
+      },
+      {
+        q: "Qual a função do tendão de Aquiles e onde se insere?",
+        a: "É o maior tendão do corpo humano. Conecta os músculos gastrocnêmio e sóleo ao calcâneo (osso do calcanhar), sendo fundamental para a corrida e saltos.",
+        tip: "Gastrocnêmio + Sóleo = tríceps sural → Aquiles → Calcâneo. Lesão = incapacita locomoção."
+      },
+      {
+        q: "O que é lordose, cifose e escoliose?",
+        a: "Lordose é curvatura exagerada da coluna lombar (para frente). Cifose é curvatura exagerada da coluna torácica (corcunda). Escoliose é desvio lateral da coluna.",
+        tip: "Lord = lombar (baixo). Cifo = torácica (costas). Escolio = lateral (em S ou C)."
+      },
+      {
+        q: "Quais são os planos anatômicos de movimento?",
+        a: "Plano sagital (divide corpo em direito/esquerdo — flexão/extensão). Plano frontal (divide frente/trás — abdução/adução). Plano transversal (divide superior/inferior — rotações).",
+        tip: "SAGITAL = corrida. FRONTAL = jumping jack. TRANSVERSAL = giro de golfe."
+      }
+    ]
+  },
+  {
+    title: "Fisiologia do Exercício",
+    cards: [
+      {
+        q: "O que é VO₂ máximo e por que é considerado o principal indicador de aptidão aeróbia?",
+        a: "É o consumo máximo de oxigênio que o organismo consegue captar, transportar e utilizar durante exercício máximo. Quanto maior o VO₂max, maior a capacidade cardiorrespiratória do indivíduo.",
+        tip: "VO₂max = 'motor aeróbio'. Sedentário ≈ 35 ml/kg/min. Elite ≈ 70–85 ml/kg/min."
+      },
+      {
+        q: "Explique o limiar anaeróbio e sua importância no treinamento.",
+        a: "É a intensidade de exercício a partir da qual o lactato começa a se acumular mais rápido do que é removido. Treinar abaixo do limiar = aeróbio. Acima = anaeróbio com acidose.",
+        tip: "Também chamado de 'ponto de deflexão'. Determina o ritmo sustentável numa corrida longa."
+      },
+      {
+        q: "O que é EPOC e quando ocorre?",
+        a: "EPOC (Excess Post-exercise Oxygen Consumption) é o aumento do consumo de oxigênio após o exercício. Ocorre para restaurar ATP, fosfato de creatina, repor O₂ da mioglobina e eliminar lactato.",
+        tip: "HIIT provoca maior EPOC que exercícios contínuos. É o mecanismo por trás do 'queima depois'."
+      },
+      {
+        q: "Qual é a sequência de uso dos sistemas energéticos durante o exercício?",
+        a: "1) Sistema ATP-CP (0–10s, fosfagênio). 2) Sistema glicolítico anaeróbio (10s–2min, lactato). 3) Sistema oxidativo aeróbio (>2min, mitocôndria). Os três coexistem; a predominância varia.",
+        tip: "Sprint curto = ATP-CP. 400m = glicolítico. Maratona = oxidativo. Na prova, identifique a duração!"
+      },
+      {
+        q: "O que acontece com a frequência cardíaca durante o exercício progressivo?",
+        a: "Aumenta linearmente com a intensidade. A FCmáx é estimada por 220 – idade. Com o treinamento, a FC de repouso diminui (coração mais eficiente) e a FC de recuperação cai mais rápido.",
+        tip: "Bradicardia de repouso (FC < 60 bpm) em atletas é sinal de adaptação cardíaca positiva."
+      },
+      {
+        q: "O que é hipertrofia muscular e quais os tipos?",
+        a: "É o aumento do tamanho das fibras musculares. Hipertrofia sarcoplasmática: aumento do volume de fluido/glicogênio. Hipertrofia miofibrilar: aumento das proteínas contráteis (actina e miosina).",
+        tip: "Musculação com altas cargas = miofibrilar (força). Altas repetições = sarcoplasmática (volume)."
+      },
+      {
+        q: "Como a temperatura corporal é regulada durante o exercício?",
+        a: "Pelo hipotálamo via: vasodilatação periférica, sudorese (evaporação), e redistribuição do fluxo sanguíneo. Exercício em calor extremo sem hidratação leva a hipertermia e colapso.",
+        tip: "Sudorese elimina até 1,5L/hora. Desidratação de 2% do peso já reduz desempenho em ~10–20%."
+      }
+    ]
+  },
+  {
+    title: "Biomecânica e Cinesiologia",
+    cards: [
+      {
+        q: "O que é a Lei de Newton (1ª, 2ª e 3ª) aplicada ao movimento humano?",
+        a: "1ª (Inércia): corpo em repouso/movimento continua assim sem força externa. 2ª (F=ma): força = massa × aceleração. 3ª (Ação-Reação): toda força tem reação oposta e igual.",
+        tip: "Exemplo prático: empurrar o chão (ação) → chão te empurra para cima (reação) = corrida!"
+      },
+      {
+        q: "O que é torque e como se calcula?",
+        a: "Torque é a força rotacional. T = F × d (força multiplicada pelo braço de momento). Quanto maior o braço de alavanca, menor a força necessária para gerar o mesmo torque.",
+        tip: "Rosca direta: o antebraço é o braço de momento. Posição a 90° = máximo torque!"
+      },
+      {
+        q: "Quais os três tipos de alavancas e exemplos no corpo humano?",
+        a: "1ª classe (resistência-fulcro-força): pescoço. 2ª classe (fulcro-resistência-força): panturrilha. 3ª classe (fulcro-força-resistência): bíceps braquial — mais comum no corpo.",
+        tip: "FRF = 1ª. FFR = 2ª. FRF... 3ª = força no meio. 3ª classe = desvantagem mecânica mas ganho de velocidade."
+      },
+      {
+        q: "O que é centro de gravidade e como afeta o equilíbrio?",
+        a: "É o ponto onde a massa corporal está concentrada. Quanto mais baixo o CG e maior a base de apoio, maior a estabilidade. CG feminino é mais baixo que o masculino.",
+        tip: "Lutadores de sumô: baixam CG para aumentar estabilidade. Ginastas: elevam CG para desequilíbrio controlado."
+      },
+      {
+        q: "O que é a análise cinemática do movimento?",
+        a: "Estudo do movimento sem considerar as forças causadoras. Inclui: posição, velocidade, aceleração e trajetória. Usa câmeras de alta velocidade e softwares de rastreamento.",
+        tip: "Cinética = COM forças. Cinemática = SEM forças. 'Ci-NE-mática = movimenNE, sem força'."
+      },
+      {
+        q: "O que é impacto de reação do solo (GRF) na corrida?",
+        a: "Ground Reaction Force é a força que o chão exerce sobre o corpo na pisada. Pode atingir 2–3x o peso corporal. Relacionado a lesões por overuse em corredores.",
+        tip: "Técnica de corrida e tipo de calçado influenciam diretamente o GRF. Presente em 80% das questões sobre corrida."
+      },
+      {
+        q: "Defina amplitude de movimento (ADM) e fatores que a influenciam.",
+        a: "ADM é a capacidade de movimento de uma articulação. Influenciada por: estrutura óssea, tecidos moles (ligamentos, tendões), temperatura, idade, nível de atividade e genética.",
+        tip: "Flexibilidade ≠ ADM passiva. Alongamento aumenta ADM. Aquecimento aumenta ADM temporariamente."
+      }
+    ]
+  },
+  {
+    title: "Treinamento Desportivo",
+    cards: [
+      {
+        q: "O que é o princípio da sobrecarga progressiva?",
+        a: "Para promover adaptações, o estímulo de treino deve ser progressivamente aumentado acima do nível habitual do praticante. Sem progressão, há estagnação (princípio da adaptação).",
+        tip: "FITT: Frequência, Intensidade, Tempo, Tipo. Aumente um elemento de cada vez para evitar overtraining."
+      },
+      {
+        q: "Explique a periodização e seus tipos principais.",
+        a: "Periodização é a organização sistemática do treino ao longo do tempo. Periodização linear: progressão constante. Periodização ondulatória: variação de volume e intensidade de forma não linear.",
+        tip: "Macro (1 ano) → Meso (3–6 semanas) → Microciclo (1 semana). Prova adora cobrar isso!"
+      },
+      {
+        q: "O que é o Síndrome Geral de Adaptação (SGA) de Selye?",
+        a: "Resposta trifásica do organismo ao estresse: 1) Alarme (choque inicial). 2) Resistência (adaptação). 3) Exaustão (overtraining, se excesso). Base teórica para o treinamento.",
+        tip: "Treino = estresse controlado na fase de ALARME. Descanso = garante a fase de RESISTÊNCIA."
+      },
+      {
+        q: "Qual a diferença entre volume e intensidade de treino?",
+        a: "Volume = quantidade total (séries × repetições × carga, ou km rodados). Intensidade = qualidade do esforço (% da carga máxima, FC, percepção de esforço). Relação inversa.",
+        tip: "Alto volume = baixa intensidade (base aeróbia). Alta intensidade = baixo volume (força máxima, velocidade)."
+      },
+      {
+        q: "O que é 1RM e como é utilizado na prescrição de treino?",
+        a: "1RM (1 Repetição Máxima) é a carga máxima que pode ser levantada uma única vez com técnica correta. Usado para calcular percentuais de carga: força máxima (90–100%), hipertrofia (67–85%).",
+        tip: "Hipertrofia: 67–85% de 1RM. Resistência muscular: < 67%. Força máxima: > 85%. DECORAR!"
+      },
+      {
+        q: "O que é HIIT e quais seus benefícios comprovados?",
+        a: "High-Intensity Interval Training: alternância de esforço máximo e recuperação. Benefícios: melhora VO₂max, aumenta EPOC, melhora sensibilidade à insulina, eficiente em pouco tempo.",
+        tip: "Protocolo clássico: Tabata = 20s esforço / 10s descanso × 8 rounds = 4 minutos."
+      },
+      {
+        q: "Quais são os princípios científicos do treinamento esportivo?",
+        a: "Individualidade biológica, Adaptação, Sobrecarga, Continuidade, Interdependência volume-intensidade, Especificidade e Reversibilidade (destreinamento).",
+        tip: "Mnemônico: I-A-S-C-I-E-R = 'I Adoro Ser Como I Ensinei Resumir'."
+      },
+      {
+        q: "O que é destreinamento e em quanto tempo ocorre?",
+        a: "É a perda parcial ou total das adaptações geradas pelo treinamento. Capacidade aeróbia começa a declinar em 2–4 semanas. Força muscular se mantém mais tempo (4–8 semanas de pausa).",
+        tip: "Aeróbio perde mais rápido. Força perde mais devagar. 'Use it or lose it!'"
+      }
+    ]
+  },
+  {
+    title: "Nutrição e Metabolismo",
+    cards: [
+      {
+        q: "Qual o papel do glicogênio muscular no exercício?",
+        a: "Glicogênio é a forma de armazenamento da glicose nos músculos e no fígado. Principal combustível para exercícios de alta intensidade. Seu esgotamento causa fadiga (hitting the wall).",
+        tip: "Estoques musculares ≈ 300–400g. Hepáticos ≈ 80–100g. Carbo-loading aumenta esses estoques."
+      },
+      {
+        q: "O que é a janela de oportunidade (janela anabólica) pós-treino?",
+        a: "Período de 30–60 minutos após o exercício em que a síntese proteica é elevada. Ingestão de proteínas + carboidratos nesse período potencializa a recuperação e hipertrofia.",
+        tip: "Evidências recentes: janela pode ser mais longa (até 2h). Mas consumir logo após ainda é a melhor estratégia prática."
+      },
+      {
+        q: "Qual a necessidade proteica para atletas de força vs. endurance?",
+        a: "Sedentários: 0,8g/kg/dia. Endurance: 1,2–1,4g/kg/dia. Força/hipertrofia: 1,6–2,2g/kg/dia. Valores acima de 2,2g/kg não trazem benefícios adicionais para a maioria.",
+        tip: "ISSN (2017): 1,4–2g/kg é o range seguro e eficaz para maioria dos atletas."
+      },
+      {
+        q: "O que é índice glicêmico (IG) e sua relevância para o atleta?",
+        a: "Classifica alimentos pela velocidade de elevação da glicemia. Alto IG pré-treino pode causar hipoglicemia reativa. Alto IG pós-treino é indicado para rápida reposição de glicogênio.",
+        tip: "Pré-treino: IG médio-baixo (banana, aveia). Pós-treino: IG alto (maltodextrina, mel, batata)."
+      },
+      {
+        q: "Quais são as principais vitaminas e minerais para o desempenho esportivo?",
+        a: "Ferro (transporte de O₂, anemia prejudica VO₂max). Vitamina D (saúde óssea e muscular). Magnésio (contração muscular). Vitaminas B (metabolismo energético).",
+        tip: "Deficiência de ferro é a mais comum entre atletas, especialmente mulheres. Sempre checar!"
+      },
+      {
+        q: "O que é o metabolismo basal (TMB) e como estimá-lo?",
+        a: "É a energia mínima necessária para manter funções vitais em repouso. Equação de Harris-Benedict ou Mifflin-St Jeor. Representa 60–70% do gasto energético total.",
+        tip: "Harris-Benedict H: 88.36 + (13.4 × kg) + (4.8 × cm) − (5.7 × anos). Multiplica pelo fator atividade."
+      },
+      {
+        q: "O que é dieta de cutting e bulking no contexto do treinamento?",
+        a: "Bulking: superávit calórico para ganho de massa muscular. Cutting: déficit calórico para redução de gordura mantendo músculo. Ambas devem ser feitas com controle proteico adequado.",
+        tip: "Déficit/superávit de 300–500kcal/dia é considerado conservador e eficaz. Extremos geram catabolismo ou acúmulo excessivo de gordura."
+      }
+    ]
+  },
+  {
+    title: "Saúde e Qualidade de Vida",
+    cards: [
+      {
+        q: "Quais são as recomendações da OMS para atividade física em adultos?",
+        a: "150–300 minutos/semana de atividade moderada OU 75–150 minutos/semana de atividade vigorosa. Mais fortalecimento muscular ≥ 2x/semana. Reduzir comportamento sedentário.",
+        tip: "OMS 2020 atualizou: qualquer quantidade de atividade é melhor que nenhuma. Sem mais 'tudo ou nada'."
+      },
+      {
+        q: "O que é aptidão física relacionada à saúde? Quais são seus componentes?",
+        a: "Capacidade de realizar atividades diárias com vigor. Componentes: resistência cardiorrespiratória, força/resistência muscular, flexibilidade e composição corporal.",
+        tip: "CEFCF = Cardio, Endurance, Flexibilidade, Composição, Força. Diferente de aptidão esportiva."
+      },
+      {
+        q: "O que é IMC e quais suas limitações como indicador de saúde?",
+        a: "IMC = peso (kg) / altura² (m). Classificação: <18,5 baixo peso; 18,5–24,9 normal; 25–29,9 sobrepeso; ≥30 obesidade. Limitação: não diferencia gordura de massa muscular.",
+        tip: "Um fisiculturista pode ser classificado como 'obeso' pelo IMC. Use junto com % de gordura e circunferências."
+      },
+      {
+        q: "Quais são os principais benefícios do exercício físico para saúde mental?",
+        a: "Libera endorfinas, serotonina e dopamina. Reduz cortisol. Diminui sintomas de depressão e ansiedade. Melhora autoestima, sono e funções cognitivas. Comparável a antidepressivos em casos leves.",
+        tip: "Exercício aeróbio 3×/semana por 30min já apresenta efeitos antidepressivos significativos em 4–8 semanas."
+      },
+      {
+        q: "O que é sarcopenia e como preveni-la?",
+        a: "Perda progressiva de massa e função muscular associada ao envelhecimento. Inicia aos 30 anos, acelera após os 60. Prevenção: exercício resistido + ingestão proteica adequada ao longo da vida.",
+        tip: "Sarco = carne/músculo. Penia = pobreza/perda. >0,5% de massa muscular por ano após os 60. Treinamento é a MELHOR medicina."
+      },
+      {
+        q: "Como o exercício físico interfere no controle da diabetes tipo 2?",
+        a: "Aumenta a sensibilidade à insulina. Melhora captação de glicose pelo músculo via GLUT-4 independente de insulina. Reduz HbA1c. Exercício aeróbio + resistido têm efeito sinérgico.",
+        tip: "GLUT-4 é o transportador de glicose ativado pela contração muscular. Exercício = insulina natural!"
+      },
+      {
+        q: "O que é sedentarismo e qual o risco associado ao 'sentar por longos períodos'?",
+        a: "Sedentarismo: menos de 150min/sem de AF moderada. Ficar sentado >8h/dia aumenta risco de doenças cardiovasculares mesmo em pessoas ativas. 'Sitting disease' é independente do exercício.",
+        tip: "Pausas de 3min a cada 30min de sentar reduzem glicemia e pressão arterial. O exercício não 'anula' o sentar excessivo."
+      }
+    ]
+  },
+  {
+    title: "Legislação e Profissão",
+    cards: [
+      {
+        q: "O que diz a Lei 9.696/1998 sobre a regulamentação da Educação Física?",
+        a: "Regulamenta a profissão de Educação Física e cria os Conselhos Federal (CONFEF) e Regionais (CREF) de Educação Física. Define que profissionais de EF precisam de registro no CREF.",
+        tip: "1998 = regulamentação. CONFEF = nacional. CREF = regional. Sem registro = exercício ilegal da profissão."
+      },
+      {
+        q: "Quais são as atribuições do profissional de Educação Física segundo o CONFEF?",
+        a: "Coordenar, planejar, programar, supervisionar, assessorar, organizar, orientar e avaliar atividades físicas, esportivas e similares. Atua em academias, escolas, clubes, reabilitação e saúde pública.",
+        tip: "Código de Ética do CONFEF: respeito, competência, sigilo, responsabilidade. Cai muito em concursos!"
+      },
+      {
+        q: "O que diz a LDB (Lei 9.394/96) sobre a Educação Física escolar?",
+        a: "A EF é componente curricular obrigatório da Educação Básica. No ensino médio noturno e para trabalhadores, pode ser optativa. Integra o projeto pedagógico da escola.",
+        tip: "EF = obrigatória no Fundamental e Médio (diurno). Facultativa: Ensino Superior (geral), pós-turno e +30 anos."
+      },
+      {
+        q: "O que é a BNCC e como impacta a Educação Física escolar?",
+        a: "Base Nacional Comum Curricular (2017): EF organizada em 6 unidades temáticas: brincadeiras/jogos, esportes, ginásticas, danças, lutas e práticas corporais de aventura.",
+        tip: "6 unidades: BJ-E-GI-D-L-PA. 'Brincando, Esportistas Gostam De Lutar Para Aventurar'. BNCC = base mínima nacional."
+      },
+      {
+        q: "Qual a diferença entre aptidão física relacionada à saúde e ao desempenho esportivo nos contextos de avaliação?",
+        a: "Saúde: foco em resistência aeróbia, força, flexibilidade e composição corporal (baterias PROESP-BR, FITNESSGRAM). Desempenho: agilidade, velocidade, potência, equilíbrio, coordenação.",
+        tip: "PROESP-BR é a bateria de testes mais cobrada em concursos de EF escolar. Conheça seus protocolos!"
+      },
+      {
+        q: "O que é o ENADE e como a Educação Física é avaliada nele?",
+        a: "Exame Nacional de Desempenho dos Estudantes. Avalia formação geral e específica de concluintes da graduação. EF: conhecimentos em ciências do movimento, saúde coletiva, pedagogia do esporte e legislação.",
+        tip: "Participação no ENADE é obrigatória para colação de grau. Nota zero ou ausência sem justificativa = diploma retido."
+      },
+      {
+        q: "Quais são os principais campos de atuação profissional em Educação Física?",
+        a: "1) Esporte (rendimento, participação, lazer). 2) Exercício e Saúde (academias, clínicas). 3) Educação (escola, ensino superior). 4) Lazer e Recreação. 5) Gestão esportiva.",
+        tip: "Novos campos em expansão: saúde do trabalhador, exercício oncológico, neurologia e gerontologia. Mercado diversificado!"
+      }
+    ]
+  },
+  {
+    title: "Fisiologia Cardiorrespiratória",
+    cards: [
+      { q: "Como o coração se adapta ao treinamento aeróbio de longa duração?", a: "Ocorre hipertrofia excêntrica: aumento do volume das câmaras cardíacas (especialmente ventrículo esquerdo), aumento do volume sistólico e redução da FC de repouso (bradicardia de atleta).", tip: "Coração de atleta: FC repouso pode ser <40 bpm. Diferente da hipertrofia patológica (paredes espessas sem aumento de câmara)." },
+      { q: "O que é débito cardíaco e como é calculado?", a: "Débito cardíaco (DC) = Frequência Cardíaca × Volume Sistólico. Em repouso ≈ 5L/min. Durante exercício máximo pode chegar a 20–25L/min em sedentários e 40L/min em atletas de elite.", tip: "DC = FC × VS. Se FC sobe e VS sobe = DC dispara durante exercício. Atletas têm VS maior = DC maior com FC menor." },
+      { q: "O que acontece com a pressão arterial durante o exercício?", a: "PA sistólica sobe proporcionalmente à intensidade (pode chegar a 200mmHg). PA diastólica permanece estável ou cai levemente no aeróbio. No exercício resistido, ambas sobem significativamente.", tip: "Hipertensos: exercício aeróbio contínuo é primeira escolha. Isométrico de alta intensidade é contraindicado." },
+      { q: "O que é ventilação pulmonar e como se modifica no exercício?", a: "É o volume de ar movimentado por minuto (FR × VC). Em repouso ≈ 6L/min. No exercício máximo pode atingir 100–200L/min. O aumento é proporcional ao consumo de O₂ e produção de CO₂.", tip: "FR = frequência respiratória. VC = volume corrente. Treinados aumentam mais o VC do que a FR = respiração mais eficiente." },
+      { q: "O que é o efeito Bohr e sua importância para o exercício?", a: "Deslocamento da curva de dissociação da hemoglobina para a direita por aumento de CO₂, temperatura e acidez. Facilita a liberação de O₂ nos tecidos musculares durante o exercício.", tip: "Músculo em atividade = mais CO₂, mais quente, mais ácido → hemoglobina larga O₂ mais fácil. Adaptação perfeita!" },
+      { q: "O que é a resposta pressórica ao exercício isométrico e suas implicações clínicas?", a: "Contrações isométricas prolongadas comprimem vasos, aumentando a resistência vascular periférica. Isso eleva tanto a PA sistólica quanto a diastólica. Risco para hipertensos e cardiopatas.", tip: "Exercício isométrico ≠ isotônico. Prancha e agachamento isométrico = grande elevação da PA. Cardiovascular deve ter cuidado!" },
+      { q: "Como o sistema cardiovascular distribui o sangue durante o exercício?", a: "Ocorre vasodilatação nos músculos ativos e vasoconstrição em órgãos não essenciais (tubo digestivo, rins). O fluxo muscular pode aumentar de 20% (repouso) para 80–85% do DC total.", tip: "Por isso há 'câimbra' ao nadar logo após comer — sangue fica 'dividido' entre digestão e músculo." }
+    ]
+  },
+  {
+    title: "Avaliação Física e Testes",
+    cards: [
+      { q: "Quais os principais testes para avaliar resistência cardiorrespiratória?", a: "Teste de Cooper (12 minutos), Teste de Rockport (1 milha caminhando), Teste de Leger (shuttle run), Teste ergométrico em esteira/bicicleta (protocolo Bruce ou Balke). Estimam ou medem diretamente o VO₂max.", tip: "Cooper: distância percorrida em 12min. Fórmula VO₂max ≈ (distância em metros − 504,9) / 44,73." },
+      { q: "Como avaliar a composição corporal? Quais os principais métodos?", a: "Dobras cutâneas (plicometria — protocolo Durnin, Jackson & Pollock). BIA (bioimpedância). DEXA (padrão ouro). Pesagem hidrostática. Cada método tem equações específicas por população.", tip: "Jackson & Pollock 3 dobras (H): peitoral + abdômen + coxa. JP 3 dobras (M): tríceps + supra-ilíaca + coxa." },
+      { q: "O que é o teste de 1RM e quais são suas limitações?", a: "Avalia força máxima dinâmica. Limitações: risco de lesão em iniciantes, requer familiarização técnica, não é adequado para idosos e crianças. Alternativa: testes de repetições submáximas (10RM estimado).", tip: "Antes do 1RM: 2–3 séries de aquecimento progressivo. Nunca testar 1RM sem domínio técnico do exercício!" },
+      { q: "Como avaliar flexibilidade de forma válida e confiável?", a: "Teste de sentar e alcançar (Wells) mede flexibilidade de isquiotibiais e lombar. Goniometria avalia ADM articular específica. Flexímetro (inclinômetro) para articulações de difícil acesso.", tip: "Sentar e alcançar: protocolo PROESP-BR usa banco de Wells. Resultado em cm. Aquecimento prévio invalida o teste para comparação." },
+      { q: "O que é o índice de massa corporal (IMC) e como calcular?", a: "IMC = peso (kg) / altura² (m). Classificações OMS: <18,5 baixo peso; 18,5–24,9 eutrófico; 25–29,9 sobrepeso; 30–34,9 obesidade I; 35–39,9 obesidade II; ≥40 obesidade III (mórbida).", tip: "ATENÇÃO: IMC não diferencia gordura de músculo. Sempre complementar com % gordura e circunferência abdominal." },
+      { q: "O que é o teste de Ruffier-Dickson e para que serve?", a: "Avalia a capacidade de recuperação cardiovascular. 30 agachamentos em 45s → mede FC antes, após e 1min de recuperação. Índice de Ruffier = (FC1 + FC2 + FC3 − 200) / 10. Quanto menor, melhor.", tip: "Resultado: <0 = excelente, 0–5 = bom, 5–10 = médio, 10–15 = insuficiente, >15 = ruim. Teste rápido e sem equipamento!" },
+      { q: "O que é a Escala de Borg e como utilizá-la?", a: "Escala de Percepção Subjetiva do Esforço. Versão original 6–20 (correspondendo à FC). Versão modificada 0–10. Usada para monitorar intensidade do exercício sem equipamentos.", tip: "Borg 6–20: multiplique por 10 ≈ FC. Borg 12–14 = moderado (zona aeróbia). Fácil de aplicar em qualquer ambiente!" }
+    ]
+  },
+  {
+    title: "Psicologia do Esporte",
+    cards: [
+      { q: "O que é a teoria do fluxo (Flow) de Csikszentmihalyi no esporte?", a: "Estado de imersão total na atividade, com equilíbrio perfeito entre desafio e habilidade. O atleta perde a noção do tempo, age automaticamente e tem sensação de controle absoluto. Pico de desempenho.", tip: "Flow = 'zona'. Desafio muito alto = ansiedade. Desafio muito baixo = tédio. Equilíbrio = FLOW!" },
+      { q: "Quais são os efeitos do arousal (ativação) no desempenho esportivo?", a: "Teoria do U invertido (Yerkes-Dodson): desempenho ótimo em nível médio de ativação. Ativação muito baixa = apatia. Ativação muito alta = ansiedade paralisante. Ponto ideal varia por esporte e indivíduo.", tip: "Tiro ao alvo: ativação baixa ideal. Levantamento de peso: ativação alta ideal. Conheça o esporte!" },
+      { q: "O que é ansiedade competitiva e seus tipos?", a: "Ansiedade-traço: característica estável de personalidade (tendência a se preocupar). Ansiedade-estado: reação temporária à competição específica. Somática: sintomas físicos. Cognitiva: pensamentos negativos.", tip: "Ansiedade cognitiva (pensamentos) é mais prejudicial ao desempenho que a somática (coração acelerado)." },
+      { q: "Quais são as principais técnicas de controle da ansiedade no esporte?", a: "Respiração diafragmática, relaxamento muscular progressivo (Jacobson), visualização mental, autodiálogo positivo, rotinas pré-competitivas e mindfulness.", tip: "Respiração 4-7-8: inspire 4s, segure 7s, expire 8s. Ativa sistema parassimpático em 90 segundos." },
+      { q: "O que é motivação intrínseca vs extrínseca no esporte?", a: "Intrínseca: motivação vinda de dentro — prazer, desafio, curiosidade. Extrínseca: motivação externa — prêmios, reconhecimento, dinheiro. A intrínseca é mais duradoura e prediz maior aderência ao exercício.", tip: "Teoria da Autodeterminação (Deci & Ryan): autonomia + competência + pertencimento = motivação intrínseca máxima." },
+      { q: "O que é coesão de grupo e como influencia o desempenho esportivo coletivo?", a: "É a tendência do grupo em permanecer unido. Coesão de tarefa (foco no objetivo) é mais preditiva de desempenho que coesão social (amizade). Times com alta coesão de tarefa superam times de indivíduos talentosos mas desunidos.", tip: "Carambole do Brasil: alta coesão de tarefa = resultados surpreendentes mesmo sem superestrelas individuais." },
+      { q: "O que é o efeito de audiência no desempenho esportivo?", a: "Facilitação social: audiência melhora desempenho em tarefas bem aprendidas. Inibição social: piora em tarefas novas ou complexas. Relacionado ao nível de habilidade e ao grau de ativação gerado pela plateia.", tip: "Mando de campo no futebol: audiência favorável facilita. Audiência hostil pode inibir atletas menos experientes." }
+    ]
+  },
+  {
+    title: "Pedagogia do Esporte e Educação Física Escolar",
+    cards: [
+      { q: "Quais são as três dimensões dos conteúdos na Educação Física escolar (PCN)?", a: "Conceitual (o quê — fatos, conceitos, princípios), Procedimental (como — técnicas, habilidades, execução) e Atitudinal (por quê — valores, normas, atitudes).", tip: "Saber o que é (conceitual) + saber fazer (procedimental) + querer fazer com respeito (atitudinal) = educação completa." },
+      { q: "O que são as abordagens pedagógicas da Educação Física? Cite as principais.", a: "Desenvolvimentista (Go Tani — desenvolvimento motor por fases). Construtivista-interacionista (Freire — conhecimento prévio). Crítico-superadora (Coletivo de Autores — reflexão social). Saúde renovada (Nahas — qualidade de vida).", tip: "Prova adora misturar autores e abordagens. Go Tani = desenvolvimento motor. Freire João = construtivismo. Coletivo = crítica." },
+      { q: "O que é a abordagem dos jogos para compreensão (TGFU)?", a: "Teaching Games for Understanding (Bunker & Thorpe, 1982): ensinar esportes pela tática antes da técnica. Aluno compreende o 'jogo grande' para depois aprender habilidades específicas.", tip: "Oposto ao método analítico (técnica primeiro). TGFU = jogar primeiro, refinar depois. Mais motivador para iniciantes." },
+      { q: "Como planejar uma aula de Educação Física seguindo a estrutura básica?", a: "1) Parte inicial (aquecimento/introdução do tema, 10–15min). 2) Parte principal (desenvolvimento do conteúdo, 25–30min). 3) Parte final (volta à calma, reflexão, 10min). Objetivos claros em cada fase.", tip: "Toda aula: O-D-C (Objetivo-Desenvolvimento-Conclusão). Avalie se o objetivo foi atingido ao final!" },
+      { q: "O que é inclusão na Educação Física escolar?", a: "Garantir participação de TODOS, incluindo alunos com deficiência, em atividades adaptadas. Lei Brasileira de Inclusão (13.146/2015) obriga adaptações. EF adaptada é especialização para atender necessidades específicas.", tip: "Inclusão ≠ integração. Integração = aluno se adapta. Inclusão = ambiente/atividade se adapta ao aluno." },
+      { q: "Quais são os ciclos de escolarização na perspectiva crítico-superadora?", a: "1º ciclo (6–9 anos): organização da identidade. 2º ciclo (9–12 anos): iniciação à sistematização. 3º ciclo (12–14 anos): ampliação da sistematização. 4º ciclo (14–17 anos): aprofundamento.", tip: "Coletivo de Autores (1992): obra fundamental. Conteúdos estruturantes: jogos, esportes, ginástica, lutas, dança." },
+      { q: "O que é a avaliação formativa em Educação Física?", a: "Avaliação contínua ao longo do processo, focada no desenvolvimento do aluno e não apenas em resultados finais. Inclui: autoavaliação, portfólio, observação processual, registros do professor.", tip: "Avaliação somativa = nota final. Formativa = acompanhamento do processo. EF moderna privilegia a formativa!" }
+    ]
+  },
+  {
+    title: "Desenvolvimento Motor",
+    cards: [
+      { q: "O que são habilidades motoras fundamentais e em que fase se desenvolvem?", a: "Padrões básicos de movimento: locomotoras (correr, saltar, galope), manipulativas (arremessar, chutar, receber) e estabilizadoras (equilíbrio, rolar, girar). Desenvolvem-se entre 2 e 7 anos.", tip: "Fase fundamental: 2–7 anos = janela crítica! Crianças sem estimulação nessa fase chegam ao adulto com deficiências motoras." },
+      { q: "Quais são as fases do desenvolvimento motor segundo Gallahue?", a: "1) Motora reflexiva (0–1 ano). 2) Motora rudimentar (1–2 anos). 3) Movimentos fundamentais (2–7 anos). 4) Movimentos especializados (7+ anos). Cada fase depende da maturação + experiência + ambiente.", tip: "Gallahue = ampulheta do desenvolvimento motor. Maturação + experiência + tarefa = equação do desenvolvimento." },
+      { q: "O que é o período crítico vs. período sensível no desenvolvimento motor?", a: "Período crítico: janela de tempo em que a ausência de estímulo causa dano irreversível (raro no desenvolvimento motor humano). Período sensível: fase ideal para aprendizagem de habilidades específicas (mais comum).", tip: "Período sensível para coordenação: 7–12 anos. Para velocidade: 7–10 anos. Para força: após puberdade." },
+      { q: "O que é a teoria dos sistemas dinâmicos aplicada ao desenvolvimento motor?", a: "Thelen e Smith: o movimento emerge da interação entre múltiplos subsistemas (neural, muscular, perceptivo, ambiental, tarefa). Não há um 'controlador central' — padrões surgem espontaneamente da auto-organização.", tip: "Oposta à visão maturacionista (Gesell). Sistemas dinâmicos: desenvolvimento é caótico, não linear e influenciado pelo contexto." },
+      { q: "Como a puberdade afeta o desenvolvimento motor?", a: "Fase de 'perturbação motora': crescimento rápido altera o centro de gravidade e a percepção corporal, causando coordenação temporariamente inferior. Após estabilização, capacidades motoras se expandem com o ganho de força.", tip: "Professor de EF: espere regressão temporária na puberdade! É normal. Não confunda com falta de esforço." },
+      { q: "O que é a proficiência motora e como avaliá-la em crianças?", a: "Capacidade de executar habilidades motoras com precisão e eficiência. Testes: MABC-2 (Movement Assessment Battery for Children), TGMD-3 (Test of Gross Motor Development), KTK (Körperkoordinationstest).", tip: "MABC-2: destreza manual + jogar/receber + equilíbrio. Muito usado em diagnóstico de Transtorno do Desenvolvimento da Coordenação (TDC)." },
+      { q: "O que é o Transtorno do Desenvolvimento da Coordenação (TDC)?", a: "Dificuldade significativa e persistente em habilidades motoras que prejudica atividades diárias e desempenho escolar. Afeta ≈ 5–6% das crianças. Não é causado por condição neurológica visível.", tip: "Antes chamado de 'criança desajeitada'. TDC no DSM-5. EF adaptada e intervenção precoce fazem grande diferença!" }
+    ]
+  },
+  {
+    title: "Aprendizagem Motora",
+    cards: [
+      { q: "O que são os estágios de aprendizagem motora segundo Fitts & Posner?", a: "1) Cognitivo: muita atenção consciente, erros frequentes, tentativa e erro. 2) Associativo: refinamento do padrão, menos erros, feedback importante. 3) Autônomo: execução automática, atenção livre para outros fatores.", tip: "Motorista novato (cognitivo) → habitual (associativo) → piloto automático (autônomo). Todo aprendizado passa por isso!" },
+      { q: "O que é feedback e quais seus tipos na aprendizagem motora?", a: "Informação sobre o desempenho. Intrínseco: sensações do próprio corpo (propriocepção). Extrínseco: vindo de fora (professor, vídeo). Conhecimento de resultado (KR): sobre o resultado. Conhecimento de performance (KP): sobre o padrão do movimento.", tip: "KR = 'acertou/errou'. KP = 'seu cotovelo estava torto'. KP é mais rico para aprendizagem técnica." },
+      { q: "O que é prática distribuída vs. prática em bloco?", a: "Prática em bloco: repetição do mesmo movimento muitas vezes seguidas (alta performance imediata). Prática distribuída/aleatória: varia as habilidades praticadas (menor performance imediata, mas maior retenção a longo prazo).", tip: "Paradoxo: bloco parece melhor, mas aleatório retém mais. Para jogos esportivos: prática variada e aleatória é superior!" },
+      { q: "O que é a memória motora e como se consolida?", a: "Registro neurológico de padrões de movimento. Consolida-se durante o sono (memória procedural). Não é facilmente esquecida após automatização (andar de bicicleta). Interferência retroativa pode prejudicar habilidades novas.", tip: "Dormir após aprender habilidade nova = consolidação! Treinar nova habilidade logo após pode interferir na anterior." },
+      { q: "O que é a transferência de aprendizagem no esporte?", a: "Efeito de uma habilidade aprendida sobre a aprendizagem de outra. Transferência positiva: facilita (nadar facilita polo aquático). Negativa: dificulta (golpe de tênis pode atrapalhar badminton). Bilateral: do membro dominante para o não dominante.", tip: "Base motora ampla na infância facilita transferência positiva para esportes específicos. Especialização precoce limita isso!" },
+      { q: "O que é demonstração e instrução verbal no ensino motor?", a: "Demonstração: modelo visual que ativa neurônios-espelho, facilitando reprodução. Instrução verbal: orienta a atenção. Para iniciantes: demonstração + poucas instruções verbais (não sobrecarregar). Para avançados: mais verbal e analítico.", tip: "Sobrecarga de instrução verbal paralisa o iniciante. 'Mostre, não explique' = regra de ouro para habilidades motoras novas." },
+      { q: "O que é foco de atenção interno vs. externo e seu efeito na aprendizagem motora?", a: "Interno: atenção nos movimentos do próprio corpo ('empurre com as pernas'). Externo: atenção no efeito do movimento sobre o ambiente ('empurre o chão'). Foco externo produz movimentos mais fluidos e melhor desempenho.", tip: "Wulf (2007): foco externo é superior ao interno. 'Jogue a bola longe' > 'gire o ombro'. Mude sua instrução!" }
+    ]
+  },
+  {
+    title: "Esportes Coletivos",
+    cards: [
+      { q: "Quais são os fundamentos técnicos básicos do voleibol?", a: "Saque, recepção (manchete/toque), levantamento, ataque (cortada), bloqueio e defesa. A rotação obrigatória é característica única do voleibol. Líbero: especialista em defesa, não pode atacar acima da rede.", tip: "Regras específicas: libero usa uniforme diferente, não pode servir ou atacar. Rotação = 6 jogadores giram sentido horário." },
+      { q: "Quais são as principais posições no basquetebol e suas funções?", a: "Armador (PG): organiza o ataque. Ala-armador (SG): pontuador perimetral. Ala (SF): versátil. Ala-pivô (PF): potência e rebote. Pivô (C): área pintada, rebote e pontuação interna.", tip: "1-2-3-4-5 = PG-SG-SF-PF-C. O '5' é o centro. Sempre o mais alto. Em provas: saiba o nome e a função de cada um!" },
+      { q: "O que é a regra do impedimento no futebol?", a: "Jogador está em impedimento se está mais próximo da linha de gol adversário do que a bola E o penúltimo defensor, no momento em que a bola é tocada por um companheiro. Cabeça, tronco e pernas contam. Braços não.", tip: "Penúltimo defensor = normalmente o último zagueiro (o goleiro é sempre o último). Posição no momento do passe, não do recebimento!" },
+      { q: "Quais são os sistemas de jogo mais comuns no futebol?", a: "4-4-2 (clássico, equilibrado). 4-3-3 (ofensivo, três atacantes). 4-2-3-1 (dois volantes de contenção). 3-5-2 (três zagueiros, dois laterais que avançam). O número indica: defensores-meios-atacantes.", tip: "Total sempre 10 (fora o goleiro). 4+4+2=10. Sistema define função tática de cada jogador no coletivo." },
+      { q: "O que é o fundamento de 'pivô' no handebol?", a: "Jogador de linha que atua próximo ao goleiro adversário, entre os defensores. Função: receber passes de frente, criar brechas e finalizar. Exige corpo forte, coordenação e capacidade de girar sob pressão.", tip: "Handebol: 7 jogadores (6 linha + 1 goleiro). Pivô = posição mais físicamente exigente. Goleiro pode jogar como linha se quiser!" },
+      { q: "Quais são as faltas mais comuns e suas consequências no basquete?", a: "Falta pessoal: contato ilegal (5 faltas = eliminação, ou 6 na NBA). Falta técnica: conduta antidesportiva. Falta antiesportiva: contato intencional flagrante. Violação: não é falta mas resulta em reposição (3 passos, 24s, drible duplo).", tip: "24 segundos para arremessar. 8 segundos para passar para o campo atacante. 5 segundos para cobrar lance livre." },
+      { q: "O que é o ataque em 'fast break' (contra-ataque) e como estruturá-lo?", a: "Transição rápida da defesa para o ataque, antes que o adversário se reorganize defensivamente. Condição: recuperar a bola + lançamento rápido + 1–3 jogadores em velocidade máxima contra menos defensores.", tip: "Fast break = superioridade numérica temporária. Vale para basquete, handebol, futsal. Princípio tático universal do contraataque!" }
+    ]
+  },
+  {
+    title: "Atletismo e Esportes Individuais",
+    cards: [
+      { q: "Quais são as fases biomecânicas da corrida de velocidade (sprint)?", a: "1) Saída (blocos, ângulo 45°). 2) Aceleração (tronco inclinado, passadas longas). 3) Velocidade máxima (ereto, joelhos altos, braços em 90°). 4) Manutenção (resistir à desaceleração).", tip: "100m: aceleração até ≈60m. Máxima velocidade ≈70m. Depois todos desaceleram — quem desacelera menos ganha!" },
+      { q: "O que é o salto em altura e quais são suas técnicas?", a: "Técnicas: Rolo ventral (frente para a barra), Fosbury Flop (costas para a barra — dominante desde 1968). Dick Fosbury ganhou ouro olímpico em 1968 usando técnica inédita. Centro de gravidade pode passar abaixo da barra.", tip: "Fosbury Flop: fisicamente eficiente pois CG passa abaixo da barra enquanto o corpo passa acima. Genialidade biomecânica!" },
+      { q: "O que é o lançamento do dardo e quais capacidades físicas são determinantes?", a: "Determina distância baseada em: velocidade de saída, ângulo de lançamento (ideal ≈ 35°) e resistência do ar. Capacidades: potência de membro superior, velocidade de corrida na rampa, coordenação de corpo inteiro.", tip: "Ângulo ideal ≠ 45° (como se estudaria na física pura) pois o dardo tem aerodinâmica própria. Dardo ideal ≈ 35°." },
+      { q: "Quais são os diferentes tipos de nado e suas características biomecânicas?", a: "Crawl: mais rápido, braçada alternada, face na água. Costas: única técnica com face fora. Peito: mais lento, braçada simétrica, pernas de 'sapo'. Borboleta: mais exigente fisicamente, movimento ondulatório do corpo.", tip: "Velocidade: Crawl > Costas > Borboleta > Peito. Peito = mais lento mas mais fácil para iniciantes aprender." },
+      { q: "O que é a ginástica artística e quais são os aparelhos femininos e masculinos?", a: "Masculino: solo, cavalo com alças, argolas, salto, barras paralelas, barra fixa (6 aparelhos). Feminino: salto, barras assimétricas, trave, solo (4 aparelhos). Solo feminino tem acompanhamento musical.", tip: "Argolas e cavalo com alças = masculino exclusivo. Barras assimétricas e trave = feminino exclusivo. Solo e salto = ambos!" },
+      { q: "O que é o judô e quais são seus princípios filosóficos?", a: "Arte marcial japonesa criada por Jigoro Kano (1882). Princípios: Jita Kyoei (prosperidade mútua) e Seiryoku Zenyo (uso eficiente da energia). Objetivo: derrubar ou imobilizar o adversário.", tip: "Judô = 'caminho suave'. Usa a força do adversário contra ele mesmo. Faixa preta ≠ máximo — há graduações até faixa vermelha (10º dan)." },
+      { q: "O que é o ciclismo de estrada e como a aerodinâmica afeta o desempenho?", a: "Resistência do ar responde por 80–90% da resistência total em velocidades >30km/h. Estratégias: pedalada em grupo (drafting — economiza 25–30% de energia), posição aerodinâmica, equipamentos de baixo arrasto.", tip: "Drafting: andar atrás do ciclista da frente reduz gasto energético em ~30%. Por isso pelotons existem no Tour de France!" }
+    ]
+  },
+  {
+    title: "Reabilitação e Lesões Esportivas",
+    cards: [
+      { q: "O que é o protocolo PRICE para lesões agudas?", a: "Protection (proteção), Rest (repouso), Ice (gelo), Compression (compressão), Elevation (elevação). Aplicar nas primeiras 48–72 horas após lesão para controlar inflamação e dor.", tip: "Atualização: POLICE (Protection, Optimal Loading, Ice, Compression, Elevation) — carga progressiva precoce é melhor que repouso absoluto!" },
+      { q: "O que é entorse e como se classifica?", a: "Lesão ligamentar por movimento forçado além da amplitude normal. Grau I: estiramento (sem ruptura). Grau II: ruptura parcial. Grau III: ruptura total. Mais comum: tornozelo, joelho.", tip: "Grau I = usa tarraxinha. Grau II = imobilização. Grau III = pode precisar de cirurgia. Consulta médica obrigatória a partir do grau II!" },
+      { q: "O que é síndrome patelofemoral e como se aborda na reabilitação?", a: "Dor na região anterior do joelho, na articulação entre patela e fêmur. Causas: desequilíbrio muscular (VMO fraco vs. vasto lateral forte), pisada pronada, alinhamento inadequado. Tratamento: fortalecimento do VMO e glúteos.", tip: "VMO = Vasto Medial Oblíquo — a 'gota' interna do quadríceps. Fortalecer com leg press 0–60° e agachamento sumo." },
+      { q: "O que é uma tendinopatia e como difere de tendinite?", a: "Tendinite implica inflamação aguda (sufixo '-ite'). Tendinopatia é o termo moderno: inclui degeneração do tendão (tendinose) sem necessariamente haver inflamação ativa. Tendinite do Aquiles e do manguito são as mais comuns no esporte.", tip: "Tratamento tendinopatia: exercício excêntrico é padrão ouro. Protocolo de Alfredson para Aquiles: 3×15 repetições, 2×/dia." },
+      { q: "O que é lesão do LCA e como é o retorno ao esporte?", a: "Ruptura do Ligamento Cruzado Anterior: lesão grave do joelho. Cirurgia geralmente necessária. Reabilitação pós-cirúrgica: 9–12 meses para retorno esportivo seguro. Critérios: força, propriocepção, testes funcionais.", tip: "LCA: 'pivotamento' + 'pop' + edema = tríade clássica. Esportes de risco: futebol, basquete, esqui. Mulheres têm maior incidência!" },
+      { q: "O que é overtraining e quais são seus sinais?", a: "Síndrome do overtraining: acúmulo de estresse de treino sem recuperação adequada. Sinais: queda de desempenho persistente, fadiga crônica, distúrbios do sono, irritabilidade, infecções frequentes, bradicardia ou taquicardia de repouso.", tip: "Distinção: overreaching funcional (recupera em dias) → overreaching não funcional (semanas) → overtraining (meses). Previna: periodização!" },
+      { q: "O que são os exercícios proprioceptivos e por que são essenciais na reabilitação?", a: "Exercícios que estimulam receptores sensoriais (fusos musculares, órgãos de Golgi, receptores articulares) para melhorar o senso de posição e movimento. Essenciais após lesões ligamentares para prevenir recidivas.", tip: "Prancha unipodal, cama elástica, bosu, disco de equilíbrio = exercícios proprioceptivos. Incluir na fase final de qualquer reabilitação!" }
+    ]
+  },
+  {
+    title: "Bioquímica do Exercício",
+    cards: [
+      { q: "O que é ATP e por que é considerado a 'moeda energética' do organismo?", a: "Adenosina Trifosfato: molécula que armazena e libera energia pela quebra de ligações fosfato de alta energia. Toda contração muscular depende de ATP. Os sistemas energéticos têm como objetivo final ressintetizar ATP.", tip: "ATP → ADP + Pi + energia. ADP → AMP se continuar. AMP ativa AMPK = sensor de energia = sinaliza para queimar gordura!" },
+      { q: "Como funciona a beta-oxidação dos ácidos graxos?", a: "Processo de quebra dos ácidos graxos em unidades de acetil-CoA dentro da mitocôndria. Cada ciclo libera 1 acetil-CoA + NADH + FADH₂ (para produzir ATP). Gordura rende mais ATP por grama que carboidrato mas é mais lenta.", tip: "1g gordura ≈ 9kcal. 1g carboidrato ≈ 4kcal. Mas gordura requer mais O₂ para queimar. Por isso exercício aeróbio leve usa mais % gordura." },
+      { q: "O que é o ciclo de Krebs e onde ocorre?", a: "Ciclo do ácido cítrico: ocorre na matriz mitocondrial. Recebe acetil-CoA e produz NADH, FADH₂ e CO₂. Os elétrons do NADH/FADH₂ vão para a cadeia respiratória para produzir a maior parte do ATP aeróbio.", tip: "Krebs = 'planta de processamento'. Recebe matéria-prima (acetil-CoA) e envia elétrons para a fábrica de ATP (cadeia respiratória)." },
+      { q: "O que é o lactato e por que não é o 'vilão' que se pensava?", a: "Lactato é produzido durante glicólise anaeróbia mas também é um combustível: pode ser oxidado pelo coração, fígado e fibras tipo I. O acúmulo de H⁺ (íons hidrogênio, não o lactato) causa a 'queimação' e acidose.", tip: "Ciclo de Cori: lactato do músculo vai ao fígado e é reconvertido em glicose. Brooks (1984): lactato = combustível, não resíduo!" },
+      { q: "O que é a fosfocreatina (PCr) e como contribui para o exercício explosivo?", a: "Reserva de fosfato de alta energia no músculo. Doa fosfato ao ADP para regenerar ATP rapidamente via reação da creatina quinase. Sustenta esforços máximos por 5–10 segundos. Suplementação com creatina aumenta esses estoques.", tip: "PCr → Cr + Pi + ATP. Creatina monohidratada é o suplemento mais estudado e eficaz para potência e força. Dose: 3–5g/dia." },
+      { q: "O que é a glicogenólise e quando ocorre?", a: "Quebra do glicogênio (muscular ou hepático) em glicose-1-fosfato para uso imediato. Ativada por adrenalina e glucagon (hormônios do exercício e jejum). Ocorre principalmente durante exercícios de alta intensidade.", tip: "Glicogenólise muscular = energia local para o músculo. Hepática = glicose para o sangue e o cérebro. Treinamento aumenta estoques de glicogênio!" },
+      { q: "Quais são os principais hormônios que respondem ao exercício e suas funções?", a: "Adrenalina/noradrenalina: aumentam FC, mobilizam glicose. Cortisol: catabolismo, mobiliza energia. GH: anabolismo, queima gordura. Testosterona: síntese proteica. Insulina: cai durante exercício (facilita captação de glicose sem insulina via GLUT-4).", tip: "Exercício agudo ↑ cortisol, GH, adrenalina. Exercício crônico ↑ testosterona basal, ↓ cortisol basal. Crônico = adaptação hormonal positiva!" }
+    ]
+  },
+  {
+    title: "Ginástica e Dança",
+    cards: [
+      { q: "Quais são as modalidades da ginástica e suas características?", a: "Artística (aparelhos, acrobacias), Rítmica (arcos, bolas, fitas, maças, corda), Acrobática (duplas/grupos, pirâmides), Aeróbica (coreografia de alta intensidade), Trampolim (saltos no trampolim).", tip: "GR = feminino (individual) ou grupos mistos. GA = mais masculino no alto nível. Trampolim = saltos de até 10 metros de altura!" },
+      { q: "O que é a dança como conteúdo da Educação Física escolar?", a: "Uma das 6 unidades temáticas da BNCC. Inclui danças do cotidiano, culturais, urbanas, folclóricas e de salão. Objetivos: expressão corporal, identidade cultural, ritmo e criatividade. Não deve ser reduzida à performance técnica.", tip: "Dança na EF não é 'aula de ballet'. É ferramenta de expressão, cultura e comunicação corporal. BNCC: inclua danças regionais!" },
+      { q: "O que é o método de ginástica naturalista de Ling e como influenciou a EF?", a: "Per Henrik Ling (Suécia, século XIX): sistematizou exercícios analíticos com fins higiênicos e terapêuticos. Influenciou o método sueco de ginástica que chegou ao Brasil no século XX e dominou as escolas por décadas.", tip: "Ginástica sueca de Ling = exercícios sem aparelhos, postura militar, fins médicos. Antecessora da EF científica no Brasil." },
+      { q: "O que é a ginástica laboral e seus benefícios?", a: "Prática de exercícios no ambiente de trabalho. Tipos: preparatória (pré-turno), compensatória (durante trabalho) e de relaxamento (pós-turno). Benefícios: reduz LER/DORT, melhora postura, aumenta produtividade e bem-estar.", tip: "LER = Lesão por Esforço Repetitivo. DORT = Distúrbio Osteomuscular Relacionado ao Trabalho. EF tem campo de atuação enorme aqui!" },
+      { q: "O que é expressão corporal e como desenvolvê-la nas aulas?", a: "Comunicação não verbal através do corpo: gestos, postura, movimento, uso do espaço. Desenvolvida por atividades como mímica, teatro, improvisação dançada, exploração de espaços direto-indireto, leve-forte.", tip: "Rudolf Laban: sistema de análise do movimento humano (espaço, tempo, peso, fluência). Fundamento teórico da expressão corporal na EF." },
+      { q: "O que é a capoeira e qual sua importância cultural e pedagógica?", a: "Arte luta cultural brasileira de origem afro-brasileira. Combina luta, dança, música e acrobacia. Patrimônio Imaterial da UNESCO (2014). Na EF escolar: expressão da cultura negra, resistência histórica, desenvolvimento motor.", tip: "Berimbau, atabaque, pandeiro = instrumentos. Angola (mais ritualística) vs. Regional (Mestre Bimba, mais dinâmica). BNCC: lutas incluem capoeira!" },
+      { q: "Quais são os elementos básicos da ginástica artística feminina na trave de equilíbrio?", a: "Largura da trave: 10cm. Altura: 125cm. Elementos obrigatórios: salto com exigência de amplitude, elemento de dança, acrobático e de equilíbrio. Pontuação: D-score (dificuldade) + E-score (execução).", tip: "Código de pontuação FIG: nota máxima de execução = 10,0. A dificuldade é aberta (sem limite máximo). Mudança após 2006!" }
+    ]
+  },
+  {
+    title: "Natação e Esportes Aquáticos",
+    cards: [
+      { q: "Quais são as fases da braçada no nado crawl?", a: "1) Entrada da mão. 2) Pegada (catch — criar plano de apoio). 3) Puxada (pull). 4) Empurrada (push). 5) Saída da mão. 6) Recuperação aérea. A fase subaquática gera propulsão; a aérea é recuperação.", tip: "Pegada alta (high elbow catch) = máxima área de apoio = máxima propulsão. Principal ponto técnico do crawl de alto nível." },
+      { q: "O que é a resistência hidrodinâmica e como reduzi-la na natação?", a: "Força que s'opõe ao avanço na água. Tipos: frontal (forma do corpo), de fricção (superfície da pele), de ondas. Redução: posição horizontal, linha do corpo streamlined, touca e roupa de natação.", tip: "Agua é 800x mais densa que ar. Por isso posição na água = tudo. Cabeça alta = quadril afunda = resistência enorme." },
+      { q: "O que é o polo aquático e suas regras básicas?", a: "Esporte coletivo na piscina (7 jogadores + reservas). Objetivo: marcar gols com a mão. Não se pode tocar o fundo. Goleiro pode usar as duas mãos; demais, só a mão dominante. Duração: 4 períodos de 8 minutos.", tip: "Polo aquático = esporte mais exigente fisicamente do mundo (alguns estudos). Combina natação + resistência muscular + explosão + habilidade técnica." },
+      { q: "O que é a hidroterapia e como o profissional de EF pode atuar?", a: "Uso terapêutico da água para reabilitação e condicionamento. Propriedades: flutuação (descarga de peso), resistência (fortalecimento), pressão hidrostática (circulação), temperatura. EF atua na hidroterapia motora funcional.", tip: "Flutuação reduz carga articular em 80% (até o pescoço). Ideal para obesos, gestantes, idosos e pós-cirúrgicos. EF + fisio = equipe multidisciplinar." },
+      { q: "O que é o surf e suas demandas físicas?", a: "Esporte aquático que exige: equilíbrio dinâmico, força de remada (paddling), potência para levantar (pop-up), propriocepção e resistência aeróbia. Musculatura: deltoides, dorsais, core e membros inferiores.", tip: "Surf entrou nos Jogos Olímpicos em Tokyo 2020. Maior ondas do mundo: Nazaré (Portugal) e Pipeline (Havaí). Brasil é potência mundial!" },
+      { q: "Como se procede no salvamento aquático e qual o papel do profissional de EF?", a: "Protocolo: reconhecimento (vítima em perigo) → sinalização → entrada na água → abordagem lateral (evitar abraço da vítima) → rebocar → remoção → primeiros socorros. EF atua na prevenção e no ensino do nado.", tip: "Nunca entre em contato frontal com afogado em pânico! Abordagem pelas costas ou use objeto de flutuação. Prevenção > resgate!" },
+      { q: "O que é a resistência da água usada como ferramenta de treinamento (hidroginástica)?", a: "A água oferece resistência proporcional à velocidade do movimento (turbulência). Quanto mais rápido o movimento, maior a resistência. Isso cria resistência acomodada — segura e eficiente para populações especiais e atletas em recuperação.", tip: "Deep water running = corrida em água funda com colete flutuador. Mantém condicionamento aeróbio sem impacto. Muito usado na reabilitação de corredores." }
+    ]
+  },
+  {
+    title: "Artes Marciais e Lutas",
+    cards: [
+      { q: "Como as lutas são classificadas pedagogicamente na Educação Física?", a: "Classificação por distância: curta (judô, wrestling — toque/agarramento), média (boxe, muay thai — golpes), longa (esgrima — instrumentos). Por objetivo: derrubar, imobilizar, pontuar, submeter ou nocautear.", tip: "BNCC trata lutas como unidade temática. Objetivo pedagógico: autocontrole, respeito, resolução de conflitos — não violência!" },
+      { q: "O que é o wrestling e quais suas modalidades olímpicas?", a: "Arte de luta mais antiga do mundo. Modalidades olímpicas: greco-romana (apenas membros superiores, sem pegar as pernas) e livre (pode agarrar membros inferiores). Ambas têm categorias masculinas; luta livre tem categoria feminina.", tip: "Greco-romana: pelota grega + romana = apenas acima da cintura. Livre: o nome diz tudo — pode usar tudo (exceto golpes)." },
+      { q: "Quais são os fundamentos do boxe e suas exigências físicas?", a: "Fundamentos: jab, cruzado, gancho, uppercut, bloqueio, esquiva, footwork. Exigências: potência de golpe, resistência anaeróbia (assaltos de 3 min), velocidade de reação, resistência ao impacto, coordenação motora.", tip: "Boxe = 3min de combate + 1min descanso. Sistema energético dominante: glicolítico anaeróbio. Técnica > força bruta no alto nível!" },
+      { q: "O que são as artes marciais mistas (MMA) e suas raízes?", a: "Combinação de técnicas de diversas artes marciais: wrestling (solo), boxe/kickboxing (em pé), jiu-jitsu/judô (finalizações). UFC fundado em 1993. Gracie Jiu-Jitsu dominou as primeiras edições, mostrando eficácia no solo.", tip: "BJJ (Brazilian Jiu-Jitsu) = herança dos Gracies. 90% das lutas vão ao solo. BJJ = maior vantagem no solo. Por isso é base do MMA moderno." },
+      { q: "O que é a esgrima e suas armas?", a: "Arte marcial/esporte de combate com armas brancas. Três armas: florete (área do tronco, ponta), espada (corpo inteiro, ponta), sabre (acima da cintura, ponta e corte). Cada arma tem direito de ataque diferente.", tip: "Florete e sabre: direito de ataque (quem ataca primeiro tem prioridade). Espada: toque simultâneo = ponto para ambos!" },
+      { q: "O que é a capoeiragem como luta e como se diferencia da capoeira esportiva atual?", a: "Capoeiragem original (séc. XIX-XX): luta de rua afro-brasileira, usada pelos escravizados como resistência. Capoeira contemporânea: dividida em Angola (ritual, lenta) e Regional (dinâmica, Mestre Bimba). Capoeira esportiva tem competições federadas.", tip: "Ginga = movimento base. Ginga sem parar = difícil prever o próximo golpe. Au, meia-lua, rabo-de-arraia, armada = golpes básicos." },
+      { q: "Como o treinamento de lutas pode ser aplicado de forma segura e inclusiva na EF escolar?", a: "Usar lutas como conteúdo pedagógico: jogos de luta (empurra-empurra, sumo de estátua), habilidades básicas (equilíbrio, esquiva, queda). Focar em princípios (respeito, autocontrole) antes das técnicas específicas. Adaptar para todos.", tip: "Lutas na escola: começa por JOGOS de luta, depois habilidades, depois conteúdo formal. Prevenção de violência > ensinamento de violência!" }
+    ]
+  },
+  {
+    title: "Exercício para Populações Especiais",
+    cards: [
+      { q: "Como prescrever exercício para idosos? Quais as principais recomendações?", a: "OMS: 150–300min/sem aeróbio moderado + fortalecimento 2×/sem + equilíbrio 3×/sem (prevenção de quedas). Iniciar com baixa intensidade. Priorizar: força, equilíbrio, flexibilidade e capacidade funcional.", tip: "Quedas = principal causa de hospitalização em idosos. Exercícios de equilíbrio (unipodal, escada) reduzem risco de queda em 30–50%!" },
+      { q: "Quais são as recomendações de exercício para hipertensos?", a: "Exercício aeróbio de moderada intensidade: 150min/sem (reduz PA em 5–10mmHg). Resistido: moderado, evitar apneia (manobra de Valsalva). Contraindicações: PA >180/110mmHg — não iniciar sem controle médico.", tip: "Hipotensão pós-exercício: PA cai por até 24h após sessão de exercício aeróbio. Orientar o hipertenso sobre isso — não é problema!" },
+      { q: "Como o exercício é prescrito para diabéticos tipo 2?", a: "Aeróbio: 150min/sem de moderada intensidade. Resistido: 2–3×/sem. Monitorar glicemia antes, durante e após. Evitar exercício com glicemia >300mg/dL. Hipoglicemia pós-exercício: atenção nas 24–48h seguintes.", tip: "Exercício = insulina natural. Glicemia ideal pré-exercício: 100–250mg/dL. Leve lanche pré-treino se <100mg/dL!" },
+      { q: "Quais as adaptações necessárias na EF para alunos com deficiência física?", a: "Avaliar: tipo e grau de limitação, capacidades preservadas, ambiente. Cadeirantes: foco em membros superiores e core. Amputados: equilíbrio, marcha com prótese. Adaptar regras, equipamentos e espaço. Incluir na aula regular com adaptações.", tip: "EF Adaptada ≠ exclusão. O objetivo é participação máxima com adaptação mínima necessária. Nunca dispense sem avaliação!" },
+      { q: "Como o exercício beneficia crianças e adolescentes com TDAH?", a: "Exercício aeróbio agudo melhora atenção, funções executivas e comportamento por 20–60min após sessão. Mecanismo: aumenta dopamina e noradrenalina prefrontal. Efeito similar ao metilfenidato (Ritalina) em intensidade moderada.", tip: "20min de corrida antes da prova = melhora significativa no desempenho cognitivo de crianças com TDAH. EF tem papel terapêutico real!" },
+      { q: "Quais cuidados específicos no exercício durante o câncer?", a: "Exercício durante tratamento oncológico: reduz fadiga do câncer, depressão, perda muscular e melhora qualidade de vida. Recomendado pela ACSM. Cuidados: evitar locais de cateter, monitorar valores sanguíneos, reduzir intensidade em dias de quimioterapia.", tip: "Exercício oncológico: campo em expansão. ACSM 2019: exercício é SEGURO durante e após quimio/radioterapia. 150min/sem moderado é meta!" },
+      { q: "Como prescrever exercício para gestantes de forma segura?", a: "OMS/ACOG: 150min/sem de atividade moderada é seguro e benéfico. Contraindicações absolutas: placenta prévia, pré-eclâmpsia, parto prematuro iminente. Evitar: decúbito dorsal após 1º trimestre, contato, hipóxia, hipertermia.", tip: "Exercício na gravidez: beneficia mãe (peso, diabetes gestacional, humor) e bebê (peso ao nascer, desenvolvimento). Sem exercício = maior risco!" }
+    ]
+  },
+  {
+    title: "Farmacologia e Doping",
+    cards: [
+      { q: "O que é doping e quais são os principais agentes dopantes proibidos?", a: "Uso de substâncias ou métodos proibidos pela WADA (Agência Mundial Antidoping) para melhorar performance. Principais: anabolizantes, EPO (eritropoetina), GH, beta-bloqueadores, diuréticos, estimulantes (anfetaminas), doping sanguíneo.", tip: "WADA = World Anti-Doping Agency. Lista proibida atualizada anualmente. 3 critérios para proibição: performance + saúde + ética (2 de 3 bastam)." },
+      { q: "O que são esteroides anabolizantes androgênicos e seus efeitos?", a: "Derivados sintéticos da testosterona. Efeitos anabólicos: aumento de massa muscular, síntese proteica. Efeitos androgênicos: virilização. Efeitos colaterais: danos hepáticos, dislipidemia, ginecomastia, infertilidade, psicose esteroide.", tip: "Ginecomastia (homens): testosterona exógena → aromatização em estrogênio → crescimento mamário. Irreversível. Hepático: uso oral é pior!" },
+      { q: "O que é EPO e como melhora o desempenho aeróbio?", a: "Eritropoetina: hormônio que estimula produção de hemácias (glóbulos vermelhos). Mais hemácias = mais hemoglobina = mais transporte de O₂ = maior VO₂max. Risco: aumento da viscosidade sanguínea → trombose, AVC, morte.", tip: "Vários ciclistas morreram dormindo nos anos 90 por uso de EPO. Coração desacelera no sono → sangue espesso → coágulo. Mortes reais!" },
+      { q: "O que é a creatina e por que não é considerada doping?", a: "Creatina monohidratada: suplemento legal (não está na lista WADA). Aumenta estoques de fosfocreatina muscular, melhorando desempenho em esforços explosivos curtos (<30s). Efeito colateral: retenção hídrica muscular.", tip: "Creatina = substância natural (carne vermelha). Legal, segura e eficaz. Dose: 3–5g/dia. Não precisa de fase de carga. Evidência nível A!" },
+      { q: "O que são os beta-bloqueadores e por que são proibidos em alguns esportes?", a: "Reduzem FC, tremores e ansiedade. Proibidos em esportes de precisão (tiro, arco, golfe, bilhar) pois reduzem tremores das mãos. Não melhoram desempenho aeróbio — podem até piorar. Uso médico: hipertensão, arritmias.", tip: "Beta-bloqueador em atirador = reduz tremores = vantagem injusta na pontaria. Não tem efeito no futebol mas é proibido no tiro esportivo!" },
+      { q: "O que é a suplementação de cafeína e seus efeitos no exercício?", a: "Cafeína: legal, eficaz e reconhecida pelo ISSN. Mecanismo: bloqueia receptores de adenosina (reduz percepção de fadiga) e libera adrenalina. Benefícios: resistência aeróbia, potência, atenção. Dose eficaz: 3–6mg/kg.", tip: "Cafeína saiu da lista WADA em 2004. 3–6mg/kg = 210–420mg para 70kg (2–4 xícaras de café). Tomar 60min antes do treino." },
+      { q: "O que é a educação antidoping e qual o papel do professor de EF?", a: "Programa WADA de educação (True Sport): ensinar atletas jovens sobre doping, valores do esporte limpo e consequências do uso. Professor de EF: papel fundamental na prevenção ao explicar saúde, ética esportiva e alternativas naturais.", tip: "Suspensão por doping: 2–4 anos (1ª infração). Vitórias e recordes cassados retroativamente. Lance Armstrong: 7 Tour de France perdidos!" }
+    ]
+  },
+  {
+    title: "Atividade Física e Envelhecimento",
+    cards: [
+      { q: "Quais são as principais mudanças fisiológicas do envelhecimento que impactam o exercício?", a: "Redução do VO₂max (≈1%/ano após 30 anos), perda de massa muscular (sarcopenia), redução da densidade óssea (osteoporose), diminuição da flexibilidade, menor termorregulação e aumento do tempo de reação.", tip: "Envelhecimento ativo com exercício pode reduzir VO₂max apenas 0,5%/ano. Ou seja: exercício pode 'atrasar' o envelhecimento em décadas!" },
+      { q: "O que é osteoporose e como o exercício atua na prevenção e tratamento?", a: "Redução da densidade mineral óssea com aumento do risco de fraturas. Exercícios com impacto (caminhada, corrida) e resistência aumentam a densidade óssea via estimulação mecânica dos osteoblastos. Melhor prevenção: exercício desde a infância.", tip: "Osteoblasto = fabrica osso. Osteoclasto = destrói osso. Exercício com carga = mais osteoblastos = osso mais denso. Natação e ciclismo NÃO aumentam densidade óssea!" },
+      { q: "O que é funcionalidade e como avaliar em idosos?", a: "Capacidade de realizar atividades de vida diária (AVDs) de forma independente. Testes: Timed Up and Go (TUG), sentar e levantar em 30s, velocidade de caminhada 4m, bateria SPPB (Short Physical Performance Battery).", tip: "TUG: levantar da cadeira, caminhar 3m, voltar e sentar. <10s = bom. >12s = risco de queda. Teste rápido e validado para idosos!" },
+      { q: "O que é o envelhecimento ativo e como a EF contribui?", a: "OMS: processo de otimização de oportunidades de saúde, participação e segurança para aumentar qualidade de vida no envelhecimento. EF contribui em todas as dimensões: física (exercício), social (grupos) e mental (bem-estar).", tip: "Idoso ativo ≠ idoso jovem. Objetivo é funcionalidade e independência, não performance atlética. Adapte o treino para as metas de vida!" },
+      { q: "Quais são os benefícios do treinamento de força para idosos?", a: "Combate sarcopenia, melhora equilíbrio e prevenção de quedas, aumenta densidade óssea, melhora metabolismo da glicose, reduz dor articular (artrose) e aumenta independência funcional. Início: nunca é tarde demais.", tip: "Estudo JAMA (Fiatarone, 1994): idosos de 87–96 anos ganharam 173% de força em 8 semanas de musculação. Nunca é tarde!" },
+      { q: "O que são as atividades de lazer ativo para idosos e sua importância?", a: "Atividades com componente físico fora do exercício estruturado: jardinagem, dança, bocha, caminhada recreativa, yoga, tai chi chuan. Contribuem para bem-estar, socialização e saúde sem a formalidade do treino.", tip: "Tai chi chuan: reduz risco de quedas em 45% em idosos. OMS recomenda. Baixo impacto + equilíbrio + foco mental = perfeito para idosos!" },
+      { q: "Como lidar com a multimorbidade (várias doenças) ao prescrever exercício para idosos?", a: "Abordagem individualizada e multiprofissional. Priorizar: funcionalidade e qualidade de vida. Iniciar com baixa intensidade, progredir lentamente. Comunicar com médico sobre contraindicações. Evitar o sedentarismo a todo custo — é mais perigoso que o exercício!", tip: "Regra: benefício do exercício quase sempre supera o risco para idosos com doenças crônicas estáveis. O sedentarismo é o verdadeiro risco!" }
+    ]
+  },
+  {
+    title: "Gestão e Administração Esportiva",
+    cards: [
+      { q: "O que é gestão esportiva e quais as competências do profissional de EF nessa área?", a: "Planejamento, organização, direção e controle de organizações esportivas (clubes, federações, academias, eventos). Competências: marketing esportivo, finanças, recursos humanos, legislação esportiva e relacionamento com patrocinadores.", tip: "Gestão esportiva cresce no Brasil pós-Copa 2014 e Olimpíadas 2016. Mercado: clubes, ligas, academias, prefeituras, empresas." },
+      { q: "O que é o marketing esportivo e como se aplica?", a: "Uso do esporte como ferramenta de marketing de marcas (marketing através do esporte) e marketing de entidades/eventos esportivos (marketing do esporte). Inclui patrocínio, naming rights, licenciamento e marketing digital.", tip: "Naming rights: Allianz Parque, Arena Corinthians (Neo Química). Marca paga para ter nome no estádio. Mercado bilionário!" },
+      { q: "Como funciona o sistema de financiamento do esporte no Brasil?", a: "Lei Piva (9.615/98 — Lei Pelé): regulamenta o esporte. Fontes: patrocínio privado, governo (Ministério do Esporte), loterias, Lei de Incentivo ao Esporte (1.528/07), ingressos, cotas de TV. Futebol profissional tem fontes próprias.", tip: "Lei de Incentivo ao Esporte: empresas deduzem do IR projetos esportivos aprovados. Modelo parecido com Rouanet da cultura." },
+      { q: "O que é um plano de negócios para academia e seus elementos?", a: "Sumário executivo, análise de mercado, descrição dos serviços, plano de marketing, plano operacional, plano financeiro (projeção de receitas/despesas). Fundamental para captação de investimento e controle do negócio.", tip: "SEBRAE: academia de R$100k de investimento leva 18–24 meses para pagar. Taxa de mortalidade alta: planejamento é sobrevivência!" },
+      { q: "O que é o COB (Comitê Olímpico do Brasil) e suas funções?", a: "Organização responsável pelo movimento olímpico no Brasil. Seleciona e envia delegação aos Jogos Olímpicos, promove valores olímpicos, financia confederações e projetos de desenvolvimento esportivo.", tip: "COB ≠ governo. É entidade privada. CBF, CBB, CBDA = confederações nacionais de cada esporte. Vinculadas ao COB para o olímpico." },
+      { q: "O que é a Lei Pelé e o que mudou no futebol brasileiro?", a: "Lei 9.615/98: extinguiu a lei do passe (vínculo perpétuo do atleta ao clube), criou a possibilidade de atletas rescindiriam contratos, transformou clubes em empresas. Revolução nas relações trabalhistas do esporte.", tip: "Antes da Lei Pelé: clube 'possuía' o jogador para sempre. Depois: atleta tem direitos trabalhistas. Bosman na Europa (1995) = mesmo efeito." },
+      { q: "O que é a responsabilidade social no esporte e exemplos de programas?", a: "Uso do esporte como ferramenta de transformação social: incluir populações vulneráveis, desenvolver cidadania e valores. Exemplos: Projeto Gol de Letra (Bebeto e Raí), Instituto Ayrton Senna, Esporte e Lazer da Cidade (governo federal).", tip: "Esporte como direito social (CF/88, Art. 217). EF tem obrigação ética de democratizar o acesso ao esporte. Não é só elite!" }
+    ]
+  },
+  {
+    title: "Primeiros Socorros no Esporte",
+    cards: [
+      { q: "Como agir em caso de parada cardiorrespiratória durante o exercício?", a: "1) Chamar ajuda/SAMU (192). 2) Iniciar RCP (30 compressões + 2 ventilações). 3) Usar DEA se disponível. Taxa de sobrevivência cai 10%/min sem RCP. Com RCP imediata, pode dobrar ou triplicar a sobrevivência.", tip: "Compressões: 100–120/min, 5–6cm de profundidade. Não pare para verificar pulso frequentemente. 'Hard and fast' = regra de ouro do RCP." },
+      { q: "Como identificar e tratar o choque anafilático no esporte?", a: "Reação alérgica grave e rápida. Sinais: urticária generalizada, edema de glote (dificuldade respiratória), hipotensão, colapso. Tratamento: epinefrina (adrenalina) IM imediatamente, acionar emergência, posição deitada, elevar pernas.", tip: "Epinefrina (EpiPen): injeção automática na coxa. Cada minuto sem epinefrina na anafilaxia grave = risco de morte. Tenha em eventos esportivos!" },
+      { q: "O que é a hipertermia por esforço e como tratar?", a: "Temperatura corporal > 40°C durante exercício em calor. Sinais: confusão mental, pele quente e seca, cessação da sudorese. Tratamento de emergência: resfriar o corpo imediatamente (gelo axilas/virilha, imersão em água fria), acionar emergência.", tip: "Insolação (heat stroke) = emergência médica. Core temp > 40°C com alteração mental = RESFRIAR ANTES de transportar!" },
+      { q: "O que é hipoglicemia durante o exercício e como agir?", a: "Glicemia < 70mg/dL. Sinais: tremores, suor frio, palidez, tontura, confusão. Consciente: 15g carboidrato simples (suco, gel de glicose). Inconsciente: não dar por via oral, glucagon IM ou soro glicosado IV, acionar emergência.", tip: "Regra 15-15: 15g de carboidrato + 15 minutos de espera + verificar glicemia. Diabéticos e esgotamento de glicogênio = risco maior." },
+      { q: "Como tratar uma entorse aguda de tornozelo no campo?", a: "PRICE: Proteção (não força o tornozelo), Repouso imediato, Gelo (15–20min, nunca direto na pele), Compressão (atadura elástica), Elevação do membro. Avaliar grau da lesão. Grau II/III: encaminhar para avaliação médica.", tip: "Primeiro 20min: gelo reduz dor e edema. Nunca aplique calor nas primeiras 48–72h! Calor = mais inflamação = mais dor." },
+      { q: "O que é a síncope vasovagal e como diferenciá-la de parada cardíaca?", a: "Desmaio por queda reflexa da PA e FC. Comum após exercício intenso brusco parado. Recuperação espontânea em 1–2min, pulso presente e fraco, palidez. Diferente da parada cardíaca: ausência de pulso + sem respiração + sem resposta.", tip: "Após exercício intenso: NUNCA pare abruptamente. Desaceleração gradual (cool-down) redistribui o sangue. Previne síncope vasovagal!" },
+      { q: "Como agir em caso de fratura suspeita no esporte?", a: "Imobilizar a articulação acima e abaixo da fratura. Não tentar reposicionar o osso. Verificar sensibilidade e circulação distal. Fraturas expostas: cobrir com curativo limpo. Acionar emergência. Não dar carga no membro até avaliação médica.", tip: "Imobilizar 'como está' = regra de ouro. Mover fratura = risco de lesão vascular/nervosa. Talas de improviso (papelão, galho) são válidas!" }
+    ]
+  },
+  {
+    title: "Esporte e Sociedade",
+    cards: [
+      { q: "O que é a sociologia do esporte e seus principais objetos de estudo?", a: "Estuda as relações entre esporte e sociedade: inclusão/exclusão social, gênero, raça, classe, espetacularização, violência, nacionalismo esportivo, profissionalização e esporte como fenômeno cultural.", tip: "Norbert Elias: esporte como válvula de escape da violência numa sociedade civilizada. Processo civilizatório = controle das emoções no esporte." },
+      { q: "Como o esporte reproduz ou combate desigualdades de gênero?", a: "Historicamente excludente para mulheres (proibidas nas Olimpíadas até 1900). Avanços: Lei de igualdade de gênero no esporte (IX no EUA), mais modalidades femininas nos Jogos. Persistência: diferença salarial, menor cobertura midiática, sexualização.", tip: "Futebol feminino no Brasil: profissionalismo recente. Marta = 6 vezes melhor jogadora do mundo. Cobertura ainda desproporcional ao masculino." },
+      { q: "O que é violência no esporte e quais são seus tipos?", a: "No esporte: violência instrumental (táticas de intimidação dentro das regras), violência sancionada (futebol americano — tackling), violência não sancionada (fora das regras). Na torcida: hooliganismo, xenofobia, briga entre torcidas (barra brava).", tip: "Torcidas organizadas no Brasil: papel social importante mas violência é problema real. EF tem responsabilidade na cultura da torcida saudável!" },
+      { q: "O que é a esportivização e como afeta as práticas corporais tradicionais?", a: "Processo de transformar práticas corporais em esportes formalizados (regras, federações, competições). Ex: capoeira, surfe, escalada. Pode trazer visibilidade mas também perde identidade cultural original e caráter espontâneo.", tip: "Capoeira esportiva vs. capoeira cultural: tensão constante. Surfe nas Olimpíadas: mais visibilidade mas perdeu algo da cultura 'rebelde' original." },
+      { q: "O que é o Fair Play e como se aplica na Educação Física?", a: "Jogo limpo: respeito às regras, ao adversário, ao árbitro. Vai além do cumprimento formal das regras — inclui espírito esportivo, integridade, combate ao doping e à corrupção. Fundamental para formação de valores na EF escolar.", tip: "Comitê Internacional do Fair Play (UNESCO). EF escolar: usar situações do jogo para discutir ética. Perder com dignidade é mais valioso que vencer com trapaça!" },
+      { q: "Como os megaeventos esportivos (Copa, Olimpíadas) impactam o desenvolvimento social?", a: "Potenciais positivos: infraestrutura, turismo, orgulho nacional, visibilidade. Negativos: remoções forçadas, endividamento público, 'branqueamento' de problemas sociais (sportswashing). Legado depende de planejamento e governança.", tip: "Copa 2014/Rio 2016 no Brasil: legado controverso. Estádios usados, outros não. Infraestrutura parcial. Bom legado = planejamento PRÉ-evento, não pós!" },
+      { q: "O que é o esporte de base e qual sua importância para o desenvolvimento esportivo do país?", a: "Programa de iniciação esportiva para crianças e jovens, base da pirâmide esportiva. Investe em formação ampla antes da especialização. Países com forte esporte de base (EUA, França, Alemanha) dominam quadro de medalhas por décadas.", tip: "Pirâmide esportiva: base ampla (participação) → meio (desenvolvimento) → topo (alto rendimento). Sem base sólida, o topo desmorona!" }
+    ]
+  },
+  {
+    title: "Revisão Final — ENADE e Concursos",
+    cards: [
+      { q: "Quais os autores mais cobrados em provas de EF e seus temas?", a: "Go Tani (desenvolvimento motor). Freire João Batista (construtivismo). Coletivo de Autores (crítico-superadora). Gallahue (fases motoras). Nahas (saúde renovada). Betti (EF escolar e cultura). Bracht (EF e prática social).", tip: "Mnemônico: 'Go Freire, Coletivo de Gallahueto Naha Betti-Bracht'. Associe autor + abordagem + obra principal antes da prova!" },
+      { q: "Quais os valores de referência mais cobrados em fisiologia do exercício?", a: "VO₂max sedentário: ≈35ml/kg/min. Elite: 70–85ml/kg/min. FC máx: 220-idade. Limiar anaeróbio: 70–85% VO₂max. % gordura saudável H: 10–20%. M: 20–30%. 1MET = 3,5ml/kg/min.", tip: "Esses valores aparecem em questões de 'marque o errado'. Grave os intervalos, não só o número central." },
+      { q: "Quais são as 6 unidades temáticas da BNCC para EF e autores de referência?", a: "1) Brincadeiras e jogos. 2) Esportes. 3) Ginásticas. 4) Danças. 5) Lutas. 6) Práticas corporais de aventura (PCA). Novas inclusões: PCA (escalada, skate, surf) e lutas como unidade formal.", tip: "PCAs foram a novidade da BNCC 2017. Inclui: trilhas, corrida de orientação, skate, parkour, escalada. Urbanas e de natureza." },
+      { q: "Como funciona a prova do ENADE de Educação Física? O que é cobrado?", a: "2 partes: Formação Geral (10 questões, 25% da nota) e Específica (35 questões, 75%). Específica: anatomia, fisiologia, biomecânica, pedagogia do esporte, saúde coletiva, legislação, ética profissional, práticas corporais.", tip: "ENADE: questões de múltipla escolha + discursivas. Interdisciplinaridade é chave. Uma questão pode cobrar fisiologia + pedagogia + legislação simultaneamente!" },
+      { q: "Quais são as etapas do planejamento de ensino em EF escolar?", a: "1) Diagnóstico (realidade dos alunos). 2) Definição de objetivos. 3) Seleção de conteúdos. 4) Organização metodológica (estratégias). 5) Avaliação. Planejamento anual → bimestral → semanal → plano de aula.", tip: "A sequência é cíclica! Avaliação retroalimenta o diagnóstico. Planejamento sem avaliação = tiro no escuro. Avaliação sem planejamento = injusta!" },
+      { q: "O que são as capacidades motoras e como se classificam?", a: "Condicionantes (base energética): força, resistência, velocidade, flexibilidade. Coordenativas (base informacional): equilíbrio, ritmo, orientação espacial, reação, diferenciação cinestésica, adaptação, acoplamento.", tip: "Condicionante = 'motor' do movimento. Coordenativa = 'controle' do movimento. Ambas são treináveis. Capacidades coordenativas: janela sensível na infância!" },
+      { q: "Quais são os princípios éticos fundamentais do profissional de EF segundo o CONFEF?", a: "Competência técnica, responsabilidade profissional, respeito à dignidade humana, sigilo profissional, atualização permanente, não discriminação, relação honesta com cliente, evitar conflito de interesses.", tip: "Código de Ética CONFEF: resolução 045/2002. Em provas: questões sobre dilemas éticos (cobrar extra, atender sem CREF, recomendar suplementos)." }
+    ]
+  },
+  {
+    title: "Treinamento Funcional e Tendências",
+    cards: [
+      { q: "O que é treinamento funcional e como difere do treino tradicional com máquinas?", a: "Treino que desenvolve padrões de movimento do cotidiano: empurrar, puxar, agachar, rodar, andar. Envolve instabilidade, planos múltiplos e ativação do core. Máquinas fixam um plano de movimento — funcional usa movimento livre e integrado.", tip: "Kettlebell swing, turkish get-up, deadlift e agachamento livre = exercícios funcionais por excelência. Treino funcional ≠ treino fácil!" },
+      { q: "O que é o treinamento de core e por que vai além do abdômen?", a: "Core = cilindro de estabilidade: multífidos, transverso abdominal, diafragma e assoalho pélvico. Estabiliza coluna antes dos movimentos dos membros. Exercícios: prancha, dead bug, pallof press — não apenas crunch.", tip: "Crunch apenas treina reto abdominal. Core real = estabilidade profunda. Atleta com core fraco = transferência de força ruim = lesão!" },
+      { q: "O que é o método pilates e suas aplicações na EF?", a: "Desenvolvido por Joseph Pilates (1880–1967). Foca em controle, respiração, alinhamento e movimento consciente. Aparelhos: reformer, cadillac, chair. Benefícios: postura, core, flexibilidade, reabilitação e consciência corporal.", tip: "Pilates na EF: forte interface com reabilitação, dança e populações especiais. Muito requisitado em academias. Certificação específica necessária." },
+      { q: "O que é o CrossFit e quais as evidências sobre seus riscos e benefícios?", a: "Programa de condicionamento de alta intensidade com exercícios variados (levantamento, ginástica, corrida). Benefícios: VO₂max, composição corporal, força. Risco: lesões por volume alto + fadiga + técnica comprometida (rabdomiólise em extremos).", tip: "Rabdomiólise: ruptura de fibras musculares que libera mioglobina na corrente sanguínea — pode causar insuficiência renal. Raro mas real no CrossFit mal prescrito." },
+      { q: "O que é o treinamento de força para crianças e adolescentes?", a: "Seguro e benéfico quando supervisionado. NSCA: crianças podem treinar força com técnica correta, cargas progressivas e supervisão. Benefícios: saúde óssea, composição corporal, autoestima. Mito: não 'para o crescimento'.", tip: "Mito derrubado: musculação para jovens não prejudica crescimento. O que prejudica é má postura + sobrecarga excessiva sem técnica." },
+      { q: "O que é o método HIIT de Tabata e qual sua base científica?", a: "Izumi Tabata (1996): 8 rounds de 20s máximo + 10s descanso. Melhora VO₂max aeróbio E anaeróbio simultaneamente. Total: 4 minutos. Comparado a 60min de exercício moderado em adaptações aeróbias.", tip: "Tabata original: cicloergômetro a 170% VO₂max. Muitos 'Tabatas' modernos são adaptações — válidos mas diferentes do protocolo original." },
+      { q: "O que são as tendências do mercado fitness e o papel do profissional de EF?", a: "Tendências IHRSA: treino personalizado, tecnologia wearable, wellness corporativo, treinamento outdoor, aplicativos de exercício, exercício para 50+. Profissional de EF: competência técnica + gestão + comunicação digital são diferenciais.", tip: "Wearables (relógio Apple, Garmin, Polar): medem FC, VO₂max estimado, variabilidade cardíaca. EF precisa saber interpretar — não só confiar cegamente!" }
+    ]
+  },
+  {
+    title: "Esportes de Aventura e Educação Ambiental",
+    cards: [
+      { q: "O que são Práticas Corporais de Aventura (PCA) segundo a BNCC?", a: "Práticas que têm a imprevisibilidade do ambiente como elemento constitutivo. Divididas em: PCA na natureza (trilhas, escalada, rapel, canoagem) e PCA urbanas (parkour, skate, slackline). Unidade temática da BNCC desde 2017.", tip: "PCAs são a NOVIDADE da BNCC. Professor de EF precisa conhecer e conseguir incluir pelo menos skate/parkour mesmo em área urbana!" },
+      { q: "Quais são as demandas físicas do montanhismo e trekking de altitude?", a: "Alta altitude (>2500m): hipóxia reduz VO₂max. Acima de 3500m: mal da altitude (cefaleia, náusea). Aclimatação: ascensão gradual. Demandas: resistência aeróbia, força de membros inferiores, equilíbrio e resistência ao frio.", tip: "Regra de ouro: 'Suba alto, durma baixo'. Ascensão máxima segura: 300–500m de ganho de altitude por dia acima de 3000m." },
+      { q: "O que é escalada esportiva e como foi incluída nos Jogos Olímpicos?", a: "Inclui três disciplinas: lead (dificuldade), boulder (força sem corda em parede baixa) e speed (velocidade). Estreou nas Olimpíadas em Tóquio 2020. Inicialmente combinadas em nota única, separadas em Paris 2024.", tip: "Bouldering: problemas de 3–5 movimentos de altíssima dificuldade, com colchão abaixo. Lead: rota longa com corda — quem vai mais alto ganha." },
+      { q: "O que é educação ambiental através do esporte e por que é relevante?", a: "Usar esportes de natureza para desenvolver consciência ecológica: mínimo impacto, deixe nenhum rastro (Leave No Trace), respeito à biodiversidade. EF ao ar livre = oportunidade única de conectar corpo e natureza.", tip: "Leave No Trace (LNT): 7 princípios de mínimo impacto no ambiente. Usar trilhas marcadas, não deixar lixo, respeitar fauna. Papel do EF outdoor!" },
+      { q: "Quais são as principais modalidades de esporte aquático de aventura?", a: "Canoagem (slalom e água plana — olímpica), stand-up paddle (SUP), rafting, kayak de mar. Demandas: força de membros superiores, equilíbrio, técnica de remada e noções de segurança aquática (autorescue).", tip: "Canoagem slalom: o 'slalom' olímpico de barco entre portes em corredeira. Um dos esportes mais técnicos dos Jogos. Muito exigente cognitivamente!" },
+      { q: "O que é o parkour e como pode ser ensinado na EF escolar?", a: "Arte de deslocamento urbano: superar obstáculos com eficiência (saltos, escaladas, rolamentos). Criado por David Belle na França. Na EF: desenvolve criatividade motora, coragem, resolução de problemas e expressão corporal.", tip: "Parkour na escola: comece no solo (rolamentos, quedas seguras) antes de altura. Progressão: 1) solo → 2) pequenos obstáculos → 3) combinações. Segurança em primeiro lugar!" },
+      { q: "Como a orientação esportiva desenvolve capacidades na EF?", a: "Esporte que combina corrida com leitura de mapa e bússola. Desenvolve: capacidade aeróbia, orientação espacial, tomada de decisão rápida, concentração e trabalho em equipe (em duplas). Pouco equipamento necessário.", tip: "Corrida de orientação: um dos esportes mais completos cognitivo-motores. Cabe no pátio escolar com mapa adaptado. Ótima ferramenta interdisciplinar com Geografia!" }
+    ]
+  },
+  {
+    title: "Fisiologia da Fadiga e Recuperação",
+    cards: [
+      { q: "O que é fadiga muscular e quais seus mecanismos?", a: "Incapacidade de manter a força ou potência exigida. Mecanismos: depleção de PCr e glicogênio, acúmulo de H⁺ (acidose), Pi inorgânico interfere na actomiosina, falha na transmissão neuromuscular, desidratação.", tip: "Fadiga central (SNC) vs. periférica (músculo). 'Parar por dor' = fadiga central. 'Músculo não contrai mais' = periférica. Ambas importam!" },
+      { q: "O que é a zona de treinamento e como usar a FC para prescrevê-la?", a: "Zona 1 (50–60% FCmax): recuperação ativa. Zona 2 (60–70%): base aeróbia. Zona 3 (70–80%): aeróbio moderado. Zona 4 (80–90%): limiar anaeróbio. Zona 5 (90–100%): VO₂max. Método Norueguês usa principalmente Zona 2 e 4.", tip: "Maioria dos atletas de elite treina 80% em Zona 2 (baixa) + 20% em Zona 4–5 (alta). Distribuição polarizada = melhor resultado que treinar sempre no meio!" },
+      { q: "O que é a variabilidade da frequência cardíaca (VFC/HRV) e o que revela?", a: "Variação dos intervalos entre batimentos cardíacos. Alta VFC = boa recuperação e domínio parassimpático (bem-estar). Baixa VFC = fadiga acumulada, doença, overtraining. Usada para monitorar prontidão para treinar.", tip: "Apps HRV: EliteHRV, HRV4Training. Meça ao acordar, em repouso, por 1–2 min. Tendência de queda por 3+ dias = reduza o treino!" },
+      { q: "Como o sono afeta a recuperação e o desempenho esportivo?", a: "Sono profundo (N3): pico de GH (anabolismo, recuperação muscular). REM: consolidação de memória motora. Privação de sono: reduz VO₂max, tempo de reação, humor, e aumenta lesões. Atletas de elite: 8–10h/noite.", tip: "LeBron James: 12h de sono/noite. Roger Federer: 11–12h. Sono = suplemento gratuito e mais eficaz. Priorize antes de qualquer whey!" },
+      { q: "O que é a recuperação ativa e como utilizá-la?", a: "Exercício leve após treino intenso (caminhada, pedalada suave, natação leve). Benefícios: aumenta circulação → remoção de lactato, reduz DOMS, mantém ativação neuromuscular suave. Melhor que repouso total no dia seguinte ao treino duro.", tip: "Pedalada 20min a 50% FCmax no dia após treino pesado de pernas = remove metabólitos e alivia DOMS melhor que ficar deitado!" },
+      { q: "O que é DOMS (dor muscular de início tardio) e como tratá-la?", a: "Dor muscular que pico em 24–72h após exercício excêntrico intenso ou novo. Causa: microtraumas nas fibras musculares + inflamação. Tratamento: recuperação ativa, massagem, compressão, banho frio, anti-inflamatórios (moderado).", tip: "DOMS não é acúmulo de lactato! Lactato some em 1h. DOMS vem do dano estrutural + inflamação. Banho frio (10–15°C, 10–15min) reduz percepção de dor." },
+      { q: "Quais são as estratégias nutricionais para otimizar a recuperação pós-treino?", a: "Proteína: 20–40g de rápida digestão (whey) → síntese proteica. Carboidrato: alto IG → reposição de glicogênio (1–1,2g/kg na primeira hora). Creatina: pós-treino = boa absorção. Hidratação: repor 150% do peso perdido em suor.", tip: "Janela anabólica: 0–2h pós-treino. Máxima urgência: nos primeiros 30min (especialmente para dois treinos no mesmo dia). Proteína + carbo = combo ideal!" }
+    ]
+  }
+];
+
+let currentDay = 0;
+let currentCard = 0;
+let isFlipped = false;
+let seenCards = {};
+let totalSeen = new Set();
+
+function init() {
+  const nav = document.getElementById('daysNav');
+  DAYS.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = 'DIA ' + String(i+1).padStart(2,'0');
+    btn.onclick = () => goToDay(i);
+    nav.appendChild(btn);
+  });
+  seenCards = DAYS.map(d => new Array(d.cards.length).fill(false));
+  renderDay();
+}
+
+function goToDay(i) {
+  currentDay = i;
+  currentCard = 0;
+  isFlipped = false;
+  document.querySelectorAll('.day-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  document.getElementById('cardInner').classList.remove('flipped');
+  renderDay();
+}
+
+function renderDay() {
+  const day = DAYS[currentDay];
+  document.getElementById('dayNumber').textContent = 'DIA ' + String(currentDay+1).padStart(2,'0');
+  document.getElementById('dayTitle').textContent = day.title;
+  renderCard();
+  renderDots();
+  updateProgress();
+  updateStats();
+}
+
+function renderCard() {
+  const card = DAYS[currentDay].cards[currentCard];
+  document.getElementById('cardQuestion').textContent = card.q;
+  document.getElementById('cardAnswer').textContent = card.a;
+  document.getElementById('cardTipText').textContent = card.tip;
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+  document.getElementById('prevBtn').disabled = currentCard === 0;
+  document.getElementById('nextBtn').disabled = currentCard === DAYS[currentDay].cards.length - 1;
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+  if (isFlipped) {
+    seenCards[currentDay][currentCard] = true;
+    totalSeen.add(currentDay + '-' + currentCard);
+    renderDots();
+    updateStats();
+  }
+}
+
+function navigate(dir) {
+  const max = DAYS[currentDay].cards.length - 1;
+  currentCard = Math.max(0, Math.min(max, currentCard + dir));
+  renderCard();
+  renderDots();
+  updateProgress();
+}
+
+function renderDots() {
+  const container = document.getElementById('cardDots');
+  container.innerHTML = '';
+  DAYS[currentDay].cards.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === currentCard ? ' active' : (seenCards[currentDay][i] ? ' seen' : ''));
+    d.onclick = () => { currentCard = i; renderCard(); renderDots(); updateProgress(); };
+    container.appendChild(d);
+  });
+}
+
+function updateProgress() {
+  const total = DAYS[currentDay].cards.length;
+  const num = currentCard + 1;
+  document.getElementById('progressCount').textContent = num + ' / ' + total;
+  document.getElementById('progressFill').style.width = (num / total * 100) + '%';
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = totalSeen.size;
+  const daysStarted = DAYS.filter((d,i) => seenCards[i] && seenCards[i].some(Boolean)).length;
+  document.getElementById('statDays').textContent = daysStarted;
+}
+
+init();
+</script>
+</body>
+</html>
